@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ギャンブル収支表</title>
+
+  <!-- iPhone Safari ホーム画面追加時の全画面アプリ化設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="収支表">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e3a8a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='78' font-size='54' text-anchor='middle' fill='%23fbbf24' font-family='sans-serif' font-weight='bold'%3E%C2%A5%3C/text%3E%3Ctext x='90' y='132' font-size='28' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='bold'%3E%E5%8F%8E%E6%94%AF%E8%A1%A8%3C/text%3E%3C/svg%3E">
+
+  <style>
+    /* =========================================
+       デザイン変数・カラーパレット
+       ========================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --border-color: #e2e8f0;
+
+      --primary: #1e3a8a;
+      --primary-accent: #2563eb;
+      --primary-light: #dbeafe;
+      --primary-soft: #eff6ff;
+
+      /* 収支カラー */
+      --plus-color: #059669;
+      --plus-bg: #ecfdf5;
+      --plus-border: #a7f3d0;
+      --minus-color: #dc2626;
+      --minus-bg: #fef2f2;
+      --minus-border: #fecaca;
+      --even-color: #475569;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* =========================================
+       ヘッダー＆期間ナビゲーション
+       ========================================= */
+    .app-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: calc(14px + env(safe-area-inset-top)) 14px 18px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .archive-jump-btn {
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .archive-jump-btn:active {
+      background: rgba(251, 191, 36, 0.35);
+    }
+
+    .icon-btn-header {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn-header:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* 月・日 2段切り替えナビゲーション */
+    .nav-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .period-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.26);
+      padding: 5px 7px;
+      border-radius: 13px;
+      gap: 6px;
+    }
+
+    .period-nav.is-month-nav {
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .nav-arrow-btn {
+      min-width: 58px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .nav-arrow-btn:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .date-picker-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .header-month-input,
+    .header-date-input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+      color-scheme: dark;
+      max-width: 145px;
+    }
+
+    .today-jump-btn {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: #fbbf24;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       4カード自動集計グリッド（1日・1ヶ月・年間・累計）
+       ========================================= */
+    .summary-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .summary-card {
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 10px 11px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .summary-card.is-highlight {
+      border: 2px solid #93c5fd;
+    }
+
+    .summary-card-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+      gap: 4px;
+    }
+
+    .summary-sub-date {
+      font-size: 10px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .summary-net {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      margin-bottom: 5px;
+      word-break: break-all;
+    }
+
+    .summary-net.is-plus { color: var(--plus-color); }
+    .summary-net.is-minus { color: var(--minus-color); }
+    .summary-net.is-even { color: var(--even-color); }
+
+    .summary-details {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-size: 10.5px;
+      color: var(--text-sub);
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .detail-val {
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    /* =========================================
+       メインコンテンツエリア
+       ========================================= */
+    .main-content {
+      padding: 14px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scope-toggle {
+      display: inline-flex;
+      background: var(--bg-page);
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .scope-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: var(--text-sub);
+    }
+
+    .scope-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .category-filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .category-filter-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* =========================================
+       戦績・履歴リスト
+       ========================================= */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 15px;
+      padding: 12px;
+      position: relative;
+      border-left: 4px solid #cbd5e1;
+    }
+
+    .record-card.is-plus {
+      border-left-color: var(--plus-color);
+      background: linear-gradient(to right, rgba(236, 253, 245, 0.55), var(--bg-subtle) 35%);
+    }
+
+    .record-card.is-minus {
+      border-left-color: var(--minus-color);
+    }
+
+    .record-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .record-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .cat-badge[data-cat="JRA"] { background: #dcfce7; color: #166534; }
+    .cat-badge[data-cat="NAR"] { background: #fef3c7; color: #92400e; }
+    .cat-badge[data-cat="競輪"] { background: #dbeafe; color: #1e40af; }
+    .cat-badge[data-cat="ボートレース"] { background: #e0f2fe; color: #075985; }
+    .cat-badge[data-cat="オートレース"] { background: #f3e8ff; color: #6b21a8; }
+    .cat-badge[data-cat="パチンコ・スロット"] { background: #fce7f3; color: #9d174d; }
+
+    .bet-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+    }
+
+    .record-datetime {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .record-main-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .record-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .record-race {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      word-break: break-word;
+      margin-bottom: 3px;
+    }
+
+    .record-money-flow {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .record-memo {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+      background: #ffffff;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      word-break: break-word;
+    }
+
+    .record-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .record-profit {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .record-profit.is-plus { color: var(--plus-color); }
+    .record-profit.is-minus { color: var(--minus-color); }
+    .record-profit.is-even { color: var(--even-color); }
+
+    .record-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mini-icon-btn:active {
+      background: #e2e8f0;
+    }
+
+    /* =========================================
+       月間の日別収支カレンダー・一覧テーブル
+       ========================================= */
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      font-size: 13px;
+      transition: background 0.15s;
+    }
+
+    .breakdown-row.is-clickable {
+      cursor: pointer;
+    }
+
+    .breakdown-row.is-clickable:active {
+      background: var(--primary-soft);
+      border-color: var(--primary-light);
+    }
+
+    .breakdown-row.is-selected-day {
+      border: 1.5px solid var(--primary-accent);
+      background: var(--primary-soft);
+    }
+
+    .breakdown-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .breakdown-name {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .breakdown-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .breakdown-right {
+      text-align: right;
+    }
+
+    .breakdown-profit {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .breakdown-rate {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      background: var(--bg-subtle);
+      border-radius: 14px;
+      border: 1px dashed var(--border-color);
+    }
+
+    /* =========================================
+       過去月・年別アーカイブ一覧モーダル用
+       ========================================= */
+    .year-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .year-tab-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .year-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .year-total-banner {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .month-grid-12 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .month-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .month-tile.has-data {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .month-tile.is-current-target {
+      border: 2px solid var(--primary-accent);
+      background: var(--primary-soft);
+    }
+
+    .month-tile-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .month-tile-val {
+      font-size: 12px;
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .month-tile-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       下部固定バー＆収支記録ボタン
+       ========================================= */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-color);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .bottom-bar-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .primary-fab-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 13px 18px;
+      border-radius: 15px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
+    }
+
+    .primary-fab-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* =========================================
+       モーダルダイアログ共通
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 24px;
+      padding: 18px 18px 22px;
+      box-shadow: var(--shadow-lg);
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .chip-select-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .select-chip {
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      border: 1px solid var(--border-color);
+      transition: all 0.12s ease;
+    }
+
+    .select-chip.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .two-col-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 16px;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .money-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .money-input-wrap .text-input {
+      padding-right: 30px;
+      font-weight: 700;
+      font-size: 18px;
+      text-align: right;
+    }
+
+    .yen-suffix {
+      position: absolute;
+      right: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      pointer-events: none;
+    }
+
+    .quick-money-row {
+      display: flex;
+      gap: 5px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quick-money-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-light);
+    }
+
+    .quick-money-btn.zero-btn {
+      background: var(--minus-bg);
+      color: var(--minus-color);
+      border-color: var(--minus-border);
+    }
+
+    .live-profit-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+    }
+
+    .live-profit-box.is-plus {
+      background: var(--plus-bg);
+      border-color: var(--plus-border);
+      color: var(--plus-color);
+    }
+
+    .live-profit-box.is-minus {
+      background: var(--minus-bg);
+      border-color: var(--minus-border);
+      color: var(--minus-color);
+    }
+
+    .live-profit-label {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .live-profit-val {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-block {
+      flex: 1;
+      padding: 13px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-sub);
+    }
+
+    .btn-primary {
+      background: var(--primary-accent);
+      color: #ffffff;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div class="app-container">
+    <!-- ヘッダー＆期間切替・4カード自動計算ダッシュボード -->
+    <header class="app-header">
+      <div class="header-top">
+        <span class="app-title">ギャンブル収支表</span>
+        <div class="header-actions">
+          <button type="button" class="archive-jump-btn" id="openArchiveModalBtn">
+            📅 月別・年別一覧
+          </button>
+          <button type="button" class="icon-btn-header" id="openBackupModalBtn" title="バックアップ・CSV出力" aria-label="バックアップとCSV出力">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 月切り替え＆日付切り替えナビゲーション -->
+      <div class="nav-stack">
+        <!-- 月単位ナビゲーション（過去の月へ即移動） -->
+        <div class="period-nav is-month-nav">
+          <button type="button" class="nav-arrow-btn" id="prevMonthBtn" aria-label="前月">◀ 前月</button>
+          <div class="date-picker-wrap">
+            <input type="month" id="selectedMonthInput" class="header-month-input" aria-label="表示対象の年月">
+            <button type="button" class="today-jump-btn" id="todayJumpBtn">今日</button>
+          </div>
+          <button type="button" class="nav-arrow-btn" id="nextMonthBtn" aria-label="翌月">翌月 ▶</button>
+        </div>
+
+        <!-- 日単位ナビゲーション -->
+        <div class="period-nav">
+          <button type="button" class="nav-arrow-btn" id="prevDayBtn" aria-label="前日">◀ 前日</button>
+          <div class="date-picker-wrap">
+            <input type="date" id="selectedDateInput" class="header-date-input" aria-label="表示対象の日付">
+          </div>
+          <button type="button" class="nav-arrow-btn" id="nextDayBtn" aria-label="翌日">翌日 ▶</button>
+        </div>
+      </div>
+
+      <!-- 4つの自動計算サマリーカード（1日 / 1ヶ月 / 年間 / 累計） -->
+      <div class="summary-grid-4">
+        <!-- ① 1日の収支 -->
+        <div class="summary-card">
+          <div>
+            <div class="summary-card-label">
+              <span>1日の収支</span>
+              <span id="dailyLabelDate" class="summary-sub-date">--/--</span>
+            </div>
+            <div id="dailyNetProfit" class="summary-net is-even num">±0円</div>
+          </div>
+          <div class="summary-details num">
+            <div class="detail-row">
+              <span>投資/回収</span>
+              <span id="dailyInOut" class="detail-val">0/0円</span>
+            </div>
+            <div class="detail-row">
+              <span>回収率</span>
+              <span id="dailyRateCount" class="detail-val">0% (0戦)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ② 1ヶ月の収支 -->
+        <div class="summary-card is-highlight">
+          <div>
+            <div class="summary-card-label">
+              <span>1ヶ月の収支</span>
+              <span id="monthlyLabelMonth" class="summary-sub-date">----年--月</span>
+            </div>
+            <div id="monthlyNetProfit" class="summary-net is-even num">±0円</div>
+          </div>
+          <div class="summary-details num">
+            <div class="detail-row">
+              <span>投資/回収</span>
+              <span id="monthlyInOut" class="detail-val">0/0円</span>
+            </div>
+            <div class="detail-row">
+              <span>回収率</span>
+              <span id="monthlyRateDays" class="detail-val">0% (0戦)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ③ 年間収支（選択中の年） -->
+        <div class="summary-card">
+          <div>
+            <div class="summary-card-label">
+              <span>年間収支</span>
+              <span id="yearlyLabelYear" class="summary-sub-date">----年</span>
+            </div>
+            <div id="yearlyNetProfit" class="summary-net is-even num">±0円</div>
+          </div>
+          <div class="summary-details num">
+            <div class="detail-row">
+              <span>投資/回収</span>
+              <span id="yearlyInOut" class="detail-val">0/0円</span>
+            </div>
+            <div class="detail-row">
+              <span>回収率</span>
+              <span id="yearlyRateCount" class="detail-val">0% (0戦)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ④ 累計収支（全期間） -->
+        <div class="summary-card">
+          <div>
+            <div class="summary-card-label">
+              <span>累計収支</span>
+              <span class="summary-sub-date">全期間</span>
+            </div>
+            <div id="allTimeNetProfit" class="summary-net is-even num">±0円</div>
+          </div>
+          <div class="summary-details num">
+            <div class="detail-row">
+              <span>投資/回収</span>
+              <span id="allTimeInOut" class="detail-val">0/0円</span>
+            </div>
+            <div class="detail-row">
+              <span>回収率</span>
+              <span id="allTimeRateCount" class="detail-val">0% (0戦)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="main-content">
+      <!-- ① 戦績・収支履歴セクション -->
+      <section class="section-card" aria-label="収支履歴">
+        <div class="section-header">
+          <h2 class="section-title" id="historySectionTitle">収支履歴</h2>
+          <div class="scope-toggle" role="tablist">
+            <button type="button" class="scope-btn active" data-scope="day">選択日のみ</button>
+            <button type="button" class="scope-btn" data-scope="month">この月すべて</button>
+          </div>
+        </div>
+
+        <!-- ギャンブルの種類フィルター -->
+        <div id="categoryFilterBar" class="category-filter-scroll"></div>
+
+        <!-- 履歴リスト -->
+        <div id="recordListContainer" class="record-list"></div>
+      </section>
+
+      <!-- ② 月間振り返り分析（日別一覧・種類別・券種別） -->
+      <section class="section-card" aria-label="月間振り返り集計">
+        <div class="section-header">
+          <h2 class="section-title" id="breakdownSectionTitle">選択月の振り返り</h2>
+          <div class="scope-toggle">
+            <button type="button" class="scope-btn active" data-bd-mode="daily">日別収支</button>
+            <button type="button" class="scope-btn" data-bd-mode="category">種類別</button>
+            <button type="button" class="scope-btn" data-bd-mode="betType">券種別</button>
+          </div>
+        </div>
+        <div id="breakdownContainer" class="breakdown-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 下部固定追加ボタン -->
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button type="button" class="primary-fab-btn" id="openRecordModalBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        収支を記録する
+      </button>
+    </div>
+  </div>
+
+  <!-- モーダル1：収支入力・編集フォーム -->
+  <div id="recordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="recordModalTitle" class="modal-title">収支を記録</h3>
+        <button type="button" class="mini-icon-btn" id="closeRecordModalBtn" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="recordForm">
+        <input type="hidden" id="editRecordId">
+
+        <!-- ギャンブルの種類 -->
+        <div class="form-group">
+          <label class="form-label">ギャンブルの種類</label>
+          <div id="categoryChipGrid" class="chip-select-grid"></div>
+        </div>
+
+        <!-- 日付 & 時間 -->
+        <div class="form-group">
+          <label class="form-label">日付・時間</label>
+          <div class="two-col-inputs">
+            <input type="date" id="recDateInput" class="text-input" required>
+            <input type="time" id="recTimeInput" class="text-input" required>
+          </div>
+        </div>
+
+        <!-- レース名・機種名 -->
+        <div class="form-group">
+          <label class="form-label" for="recRaceInput">レース名・対象（任意）</label>
+          <input type="text" id="recRaceInput" class="text-input" placeholder="例：中山11R 有馬記念 / 園田5R / エヴァ15" maxlength="50">
+        </div>
+
+        <!-- 券種・買い方 -->
+        <div class="form-group">
+          <label class="form-label">券種・投資区分</label>
+          <div id="betTypeChipGrid" class="chip-select-grid"></div>
+          <input type="text" id="recCustomBetInput" class="text-input" style="margin-top: 6px; display: none;" placeholder="券種・買い方を自由入力" maxlength="25">
+        </div>
+
+        <!-- かけた金額 & 結果後の金額 -->
+        <div class="two-col-inputs">
+          <div class="form-group">
+            <label class="form-label" for="recBetAmountInput">かけた金額（投資）</label>
+            <div class="money-input-wrap">
+              <input type="number" id="recBetAmountInput" class="text-input num" min="0" step="10" placeholder="0" required>
+              <span class="yen-suffix">円</span>
+            </div>
+            <div class="quick-money-row">
+              <button type="button" class="quick-money-btn" data-target="bet" data-add="100">+100</button>
+              <button type="button" class="quick-money-btn" data-target="bet" data-add="1000">+1千</button>
+              <button type="button" class="quick-money-btn" data-target="bet" data-add="5000">+5千</button>
+              <button type="button" class="quick-money-btn" data-target="bet" data-add="10000">+1万</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="recPayoutInput">結果後の金額（回収）</label>
+            <div class="money-input-wrap">
+              <input type="number" id="recPayoutInput" class="text-input num" min="0" step="10" placeholder="0" required>
+              <span class="yen-suffix">円</span>
+            </div>
+            <div class="quick-money-row">
+              <button type="button" class="quick-money-btn zero-btn" id="setZeroPayoutBtn">0円(ハズレ)</button>
+              <button type="button" class="quick-money-btn" data-target="payout" data-add="1000">+1千</button>
+              <button type="button" class="quick-money-btn" data-target="payout" data-add="10000">+1万</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自動計算プラスマイナス収支プレビュー -->
+        <div id="liveProfitBox" class="live-profit-box">
+          <span class="live-profit-label">今回のプラスマイナス収支</span>
+          <span id="liveProfitValue" class="live-profit-val num">±0円</span>
+        </div>
+
+        <!-- メモ -->
+        <div class="form-group">
+          <label class="form-label" for="recMemoInput">メモ（任意）</label>
+          <input type="text" id="recMemoInput" class="text-input" placeholder="例：複勝転がし1発目 / ルメール騎手 1.4倍" maxlength="100">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-block btn-secondary" id="cancelRecordModalBtn">キャンセル</button>
+          <button type="submit" class="btn-block btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- モーダル2：月別・年別アーカイブ一覧（過去の月へワンタップ移動） -->
+  <div id="archiveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="archiveModalTitle" class="modal-title">年別・月別収支アーカイブ</h3>
+        <button type="button" class="mini-icon-btn" id="closeArchiveModalBtn" aria-label="閉じる">✕</button>
+      </div>
+      <p style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 10px;">
+        見たい月をタップすると、その月の収支・日別結果・全レース履歴へすぐに切り替わります。
+      </p>
+
+      <!-- 年切り替えタブ -->
+      <div id="archiveYearTabs" class="year-tabs"></div>
+
+      <!-- 選択年の年間サマリーバナー -->
+      <div id="archiveYearBanner" class="year-total-banner"></div>
+
+      <!-- 1月〜12月のタイル一覧 -->
+      <div id="archiveMonthGrid" class="month-grid-12"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-block btn-secondary" id="cancelArchiveModalBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダル3：バックアップ・CSV出力・復元 -->
+  <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="backupModalTitle" class="modal-title">データ出力・バックアップ</h3>
+        <button type="button" class="mini-icon-btn" id="closeBackupModalBtn" aria-label="閉じる">✕</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 12px;">
+        記録データはスマホ内に自動保存されています。機種変更や履歴削除に備えてバックアップやCSV書き出しができます。
+      </p>
+
+      <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" class="btn-block btn-primary" id="exportCsvBtn" style="font-size: 13px; padding: 11px 8px;">
+          CSVで保存 (Excel用)
+        </button>
+        <button type="button" class="btn-block btn-secondary" id="copyJsonBtn" style="font-size: 13px; padding: 11px 8px;">
+          JSONをコピー
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="backupJsonTextarea">バックアップ用JSONデータ（貼り付けて復元も可能）</label>
+        <textarea id="backupJsonTextarea" class="text-input" rows="5" style="font-size: 12px; font-family: monospace;"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-block btn-secondary" id="cancelBackupModalBtn">閉じる</button>
+        <button type="button" class="btn-block btn-primary" id="importJsonBtn">JSONから復元</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ギャンブル収支表 Webアプリ
+     * 1日・1ヶ月・年間・累計の自動計算 / 過去月アーカイブ / 日別・種類別・券種別集計 / localStorage保存
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'gambling_tracker_records_v1';
+
+      const CATEGORIES = [
+        'JRA',
+        'NAR',
+        '競輪',
+        'ボートレース',
+        'オートレース',
+        'パチンコ・スロット',
+        'その他'
+      ];
+
+      const BET_TYPES = [
+        '単勝',
+        '複勝',
+        '枠連',
+        '馬連',
+        'ワイド',
+        '馬単',
+        '3連複',
+        '3連単',
+        'WIN5',
+        '2車単',
+        '2連単',
+        'パチンコ/スロット',
+        'その他'
+      ];
+
+      // アプリ状態
+      let records = loadRecords();
+      let selectedDate = getTodayStr();
+      let viewScope = 'day'; // 'day' | 'month'
+      let filterCategory = 'ALL';
+      let breakdownMode = 'daily'; // 'daily' | 'category' | 'betType'
+      let archiveSelectedYear = selectedDate.slice(0, 4);
+
+      // フォーム一時選択状態
+      let formCategory = 'JRA';
+      let formBetType = '複勝';
+
+      // DOM要素キャッシュ
+      const els = {
+        toast: document.getElementById('toast'),
+        selectedMonthInput: document.getElementById('selectedMonthInput'),
+        selectedDateInput: document.getElementById('selectedDateInput'),
+        // 4カードサマリー
+        dailyLabelDate: document.getElementById('dailyLabelDate'),
+        dailyNetProfit: document.getElementById('dailyNetProfit'),
+        dailyInOut: document.getElementById('dailyInOut'),
+        dailyRateCount: document.getElementById('dailyRateCount'),
+        monthlyLabelMonth: document.getElementById('monthlyLabelMonth'),
+        monthlyNetProfit: document.getElementById('monthlyNetProfit'),
+        monthlyInOut: document.getElementById('monthlyInOut'),
+        monthlyRateDays: document.getElementById('monthlyRateDays'),
+        yearlyLabelYear: document.getElementById('yearlyLabelYear'),
+        yearlyNetProfit: document.getElementById('yearlyNetProfit'),
+        yearlyInOut: document.getElementById('yearlyInOut'),
+        yearlyRateCount: document.getElementById('yearlyRateCount'),
+        allTimeNetProfit: document.getElementById('allTimeNetProfit'),
+        allTimeInOut: document.getElementById('allTimeInOut'),
+        allTimeRateCount: document.getElementById('allTimeRateCount'),
+        // リスト・集計
+        historySectionTitle: document.getElementById('historySectionTitle'),
+        categoryFilterBar: document.getElementById('categoryFilterBar'),
+        recordListContainer: document.getElementById('recordListContainer'),
+        breakdownSectionTitle: document.getElementById('breakdownSectionTitle'),
+        breakdownContainer: document.getElementById('breakdownContainer'),
+        // 入力モーダル
+        recordModal: document.getElementById('recordModal'),
+        recordModalTitle: document.getElementById('recordModalTitle'),
+        recordForm: document.getElementById('recordForm'),
+        editRecordId: document.getElementById('editRecordId'),
+        categoryChipGrid: document.getElementById('categoryChipGrid'),
+        recDateInput: document.getElementById('recDateInput'),
+        recTimeInput: document.getElementById('recTimeInput'),
+        recRaceInput: document.getElementById('recRaceInput'),
+        betTypeChipGrid: document.getElementById('betTypeChipGrid'),
+        recCustomBetInput: document.getElementById('recCustomBetInput'),
+        recBetAmountInput: document.getElementById('recBetAmountInput'),
+        recPayoutInput: document.getElementById('recPayoutInput'),
+        liveProfitBox: document.getElementById('liveProfitBox'),
+        liveProfitValue: document.getElementById('liveProfitValue'),
+        recMemoInput: document.getElementById('recMemoInput'),
+        // アーカイブモーダル
+        archiveModal: document.getElementById('archiveModal'),
+        archiveYearTabs: document.getElementById('archiveYearTabs'),
+        archiveYearBanner: document.getElementById('archiveYearBanner'),
+        archiveMonthGrid: document.getElementById('archiveMonthGrid'),
+        // バックアップモーダル
+        backupModal: document.getElementById('backupModal'),
+        backupJsonTextarea: document.getElementById('backupJsonTextarea')
+      };
+
+      // =========================================
+      // 日付・金額ユーティリティ
+      // =========================================
+      function getTodayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getNowTimeStr() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function shiftDateStr(dateStr, diffDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d + diffDays);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      }
+
+      function shiftMonthStr(dateStr, diffMonths) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const targetFirst = new Date(y, m - 1 + diffMonths, 1);
+        const targetYear = targetFirst.getFullYear();
+        const targetMonth = targetFirst.getMonth();
+        const lastDayOfMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+        const safeDay = Math.min(d, lastDayOfMonth);
+        return `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}-${String(safeDay).padStart(2, '0')}`;
+      }
+
+      function getDayOfWeekJa(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        return days[new Date(y, m - 1, d).getDay()];
+      }
+
+      function formatSignedYen(amount) {
+        const n = Math.round(Number(amount) || 0);
+        if (n > 0) return `+${n.toLocaleString()}円`;
+        if (n < 0) return `-${Math.abs(n).toLocaleString()}円`;
+        return '±0円';
+      }
+
+      function formatCompactSignedYen(amount) {
+        const n = Math.round(Number(amount) || 0);
+        const abs = Math.abs(n);
+        const sign = n > 0 ? '+' : n < 0 ? '-' : '±';
+        if (abs >= 100000) {
+          return `${sign}${(abs / 10000).toFixed(1)}万`;
+        }
+        return `${sign}${abs.toLocaleString()}円`;
+      }
+
+      function formatYen(amount) {
+        const n = Math.round(Number(amount) || 0);
+        return `${n.toLocaleString()}円`;
+      }
+
+      function getProfitClass(amount) {
+        if (amount > 0) return 'is-plus';
+        if (amount < 0) return 'is-minus';
+        return 'is-even';
+      }
+
+      function escapeHtml(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =========================================
+      // localStorage 読み書き
+      // =========================================
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          console.error('データ読み込みエラー:', e);
+          return [];
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          showToast('保存に失敗しました');
+        }
+      }
+
+      function generateId() {
+        return 'rec-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2300);
+      }
+
+      // =========================================
+      // 集計ロジック
+      // =========================================
+      function calcStats(list) {
+        let betTotal = 0;
+        let payoutTotal = 0;
+        let winCount = 0;
+        const activeDays = new Set();
+
+        list.forEach(r => {
+          const bet = Number(r.betAmount) || 0;
+          const pay = Number(r.payoutAmount) || 0;
+          betTotal += bet;
+          payoutTotal += pay;
+          if (pay > bet) winCount++;
+          if (r.date) activeDays.add(r.date);
+        });
+
+        const profit = payoutTotal - betTotal;
+        const recoveryRate = betTotal > 0 ? Math.round((payoutTotal / betTotal) * 100) : 0;
+
+        return {
+          count: list.length,
+          winCount,
+          betTotal,
+          payoutTotal,
+          profit,
+          recoveryRate,
+          daysCount: activeDays.size
+        };
+      }
+
+      function updateSummaryCard(netEl, inOutEl, rateEl, stats, extraCountLabel) {
+        netEl.textContent = formatSignedYen(stats.profit);
+        netEl.className = `summary-net num ${getProfitClass(stats.profit)}`;
+        inOutEl.textContent = `${stats.betTotal.toLocaleString()}/${stats.payoutTotal.toLocaleString()}円`;
+        rateEl.textContent = `${stats.recoveryRate}% (${extraCountLabel})`;
+      }
+
+      // =========================================
+      // 画面全体の再描画
+      // =========================================
+      function renderAll() {
+        const yearPrefix = selectedDate.slice(0, 4);   // YYYY
+        const monthPrefix = selectedDate.slice(0, 7);  // YYYY-MM
+        const [, mm, dd] = selectedDate.split('-');
+        const mNum = Number(mm);
+        const dNum = Number(dd);
+
+        els.selectedMonthInput.value = monthPrefix;
+        els.selectedDateInput.value = selectedDate;
+
+        // 1. 1日の収支（選択日）
+        const dayRecords = records.filter(r => r.date === selectedDate);
+        const dayStats = calcStats(dayRecords);
+        els.dailyLabelDate.textContent = `${mNum}/${dNum}(${getDayOfWeekJa(selectedDate)})`;
+        updateSummaryCard(
+          els.dailyNetProfit,
+          els.dailyInOut,
+          els.dailyRateCount,
+          dayStats,
+          `${dayStats.count}戦${dayStats.winCount}勝`
+        );
+
+        // 2. 1ヶ月の収支（選択月）
+        const monthRecords = records.filter(r => r.date && r.date.startsWith(monthPrefix));
+        const monthStats = calcStats(monthRecords);
+        els.monthlyLabelMonth.textContent = `${yearPrefix}年${mNum}月`;
+        updateSummaryCard(
+          els.monthlyNetProfit,
+          els.monthlyInOut,
+          els.monthlyRateDays,
+          monthStats,
+          `${monthStats.daysCount}日/${monthStats.count}戦`
+        );
+
+        // 3. 年間収支（選択年）
+        const yearRecords = records.filter(r => r.date && r.date.startsWith(yearPrefix));
+        const yearStats = calcStats(yearRecords);
+        els.yearlyLabelYear.textContent = `${yearPrefix}年`;
+        updateSummaryCard(
+          els.yearlyNetProfit,
+          els.yearlyInOut,
+          els.yearlyRateCount,
+          yearStats,
+          `${yearStats.count}戦`
+        );
+
+        // 4. 累計収支（全期間）
+        const allStats = calcStats(records);
+        updateSummaryCard(
+          els.allTimeNetProfit,
+          els.allTimeInOut,
+          els.allTimeRateCount,
+          allStats,
+          `${allStats.count}戦`
+        );
+
+        // 5. フィルターチップ描画
+        renderCategoryFilterBar();
+
+        // 6. 戦績リスト描画
+        els.historySectionTitle.textContent = viewScope === 'day'
+          ? `${mNum}月${dNum}日の収支履歴`
+          : `${yearPrefix}年${mNum}月の全履歴`;
+
+        const scopedRecords = viewScope === 'day' ? dayRecords : monthRecords;
+        const filteredRecords = filterCategory === 'ALL'
+          ? scopedRecords
+          : scopedRecords.filter(r => r.category === filterCategory);
+
+        renderRecordList(filteredRecords);
+
+        // 7. 月間振り返り（日別収支 / 種類別 / 券種別）
+        els.breakdownSectionTitle.textContent = `${yearPrefix}年${mNum}月の振り返り`;
+        renderBreakdown(monthRecords);
+      }
+
+      function renderCategoryFilterBar() {
+        const items = ['ALL', ...CATEGORIES];
+        els.categoryFilterBar.innerHTML = items.map(cat => {
+          const label = cat === 'ALL' ? 'すべて' : cat;
+          const activeClass = filterCategory === cat ? 'active' : '';
+          return `<button type="button" class="filter-chip ${activeClass}" data-filter-cat="${escapeHtml(cat)}">${escapeHtml(label)}</button>`;
+        }).join('');
+      }
+
+      function renderRecordList(list) {
+        if (list.length === 0) {
+          els.recordListContainer.innerHTML = `
+            <div class="empty-state">
+              ${viewScope === 'day' ? 'この日の収支記録はまだありません。' : 'この月の収支記録はまだありません。'}<br>
+              下の「＋ 収支を記録する」から追加、または上部の「📅 月別・年別一覧」から過去データを確認できます。
+            </div>
+          `;
+          return;
+        }
+
+        const sorted = [...list].sort((a, b) => {
+          const keyA = `${a.date || ''} ${a.time || '00:00'}`;
+          const keyB = `${b.date || ''} ${b.time || '00:00'}`;
+          return keyB.localeCompare(keyA);
+        });
+
+        els.recordListContainer.innerHTML = sorted.map(r => {
+          const bet = Number(r.betAmount) || 0;
+          const pay = Number(r.payoutAmount) || 0;
+          const profit = pay - bet;
+          const profitClass = getProfitClass(profit);
+          const dateShort = r.date ? r.date.slice(5).replace('-', '/') : '';
+
+          return `
+            <article class="record-card ${profitClass}">
+              <div class="record-top-row">
+                <div class="record-badges">
+                  <span class="cat-badge" data-cat="${escapeHtml(r.category)}">${escapeHtml(r.category)}</span>
+                  ${r.betType ? `<span class="bet-badge">${escapeHtml(r.betType)}</span>` : ''}
+                </div>
+                <span class="record-datetime num">${dateShort} ${escapeHtml(r.time || '')}</span>
+              </div>
+              <div class="record-main-row">
+                <div class="record-info">
+                  <div class="record-race">${escapeHtml(r.raceName || 'レース・対象未入力')}</div>
+                  <div class="record-money-flow num">
+                    投資 ${formatYen(bet)} → 回収 ${formatYen(pay)}
+                  </div>
+                  ${r.memo ? `<div class="record-memo">${escapeHtml(r.memo)}</div>` : ''}
+                </div>
+                <div class="record-right">
+                  <div class="record-profit num ${profitClass}">${formatSignedYen(profit)}</div>
+                  <div class="record-actions">
+                    <button type="button" class="mini-icon-btn" data-action="edit" data-id="${r.id}" aria-label="編集">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                    </button>
+                    <button type="button" class="mini-icon-btn" data-action="delete" data-id="${r.id}" aria-label="削除">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderBreakdown(monthRecords) {
+        if (monthRecords.length === 0) {
+          els.breakdownContainer.innerHTML = `<div class="empty-state">この月のデータはまだありません</div>`;
+          return;
+        }
+
+        // 日別収支モード（その月のどの日にいくら勝ったか一覧表示・タップでその日にジャンプ）
+        if (breakdownMode === 'daily') {
+          const byDate = {};
+          monthRecords.forEach(r => {
+            if (!r.date) return;
+            if (!byDate[r.date]) byDate[r.date] = [];
+            byDate[r.date].push(r);
+          });
+
+          const dayRows = Object.entries(byDate)
+            .map(([dateStr, items]) => ({ dateStr, stats: calcStats(items) }))
+            .sort((a, b) => b.dateStr.localeCompare(a.dateStr));
+
+          els.breakdownContainer.innerHTML = dayRows.map(row => {
+            const [, mm, dd] = row.dateStr.split('-');
+            const isSelected = row.dateStr === selectedDate;
+            const colorStyle = row.stats.profit > 0
+              ? 'color: var(--plus-color);'
+              : row.stats.profit < 0
+                ? 'color: var(--minus-color);'
+                : 'color: var(--even-color);';
+
+            return `
+              <div class="breakdown-row is-clickable ${isSelected ? 'is-selected-day' : ''}" data-jump-date="${row.dateStr}">
+                <div class="breakdown-left">
+                  <span class="breakdown-name num">${Number(mm)}月${Number(dd)}日 (${getDayOfWeekJa(row.dateStr)})</span>
+                  <span class="breakdown-sub num">${row.stats.count}戦${row.stats.winCount}勝 / 投資 ${row.stats.betTotal.toLocaleString()}円</span>
+                </div>
+                <div class="breakdown-right num">
+                  <div class="breakdown-profit" style="${colorStyle}">${formatSignedYen(row.stats.profit)}</div>
+                  <div class="breakdown-rate">回収率 ${row.stats.recoveryRate}%</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          return;
+        }
+
+        // 種類別 / 券種別モード
+        const groups = {};
+        monthRecords.forEach(r => {
+          const key = breakdownMode === 'category' ? (r.category || 'その他') : (r.betType || '未指定');
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(r);
+        });
+
+        const rows = Object.entries(groups)
+          .map(([name, items]) => ({ name, stats: calcStats(items) }))
+          .sort((a, b) => b.stats.profit - a.stats.profit);
+
+        els.breakdownContainer.innerHTML = rows.map(row => {
+          const colorStyle = row.stats.profit > 0
+            ? 'color: var(--plus-color);'
+            : row.stats.profit < 0
+              ? 'color: var(--minus-color);'
+              : 'color: var(--even-color);';
+
+          return `
+            <div class="breakdown-row">
+              <div class="breakdown-left">
+                <span class="breakdown-name">${escapeHtml(row.name)}</span>
+                <span class="breakdown-sub num">${row.stats.count}戦${row.stats.winCount}勝 / 投資 ${row.stats.betTotal.toLocaleString()}円</span>
+              </div>
+              <div class="breakdown-right num">
+                <div class="breakdown-profit" style="${colorStyle}">${formatSignedYen(row.stats.profit)}</div>
+                <div class="breakdown-rate">回収率 ${row.stats.recoveryRate}%</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // =========================================
+      // 年別・月別アーカイブモーダル
+      // =========================================
+      function openArchiveModal() {
+        archiveSelectedYear = selectedDate.slice(0, 4);
+        renderArchiveModal();
+        els.archiveModal.classList.add('open');
+      }
+
+      function closeArchiveModal() {
+        els.archiveModal.classList.remove('open');
+      }
+
+      function renderArchiveModal() {
+        const currentYear = getTodayStr().slice(0, 4);
+        const yearSet = new Set([currentYear, selectedDate.slice(0, 4)]);
+        records.forEach(r => {
+          if (r.date && r.date.length >= 4) {
+            yearSet.add(r.date.slice(0, 4));
+          }
+        });
+
+        const years = Array.from(yearSet).sort((a, b) => b.localeCompare(a));
+        if (!years.includes(archiveSelectedYear)) {
+          archiveSelectedYear = years[0];
+        }
+
+        // 年タブ描画
+        els.archiveYearTabs.innerHTML = years.map(y => `
+          <button type="button" class="year-tab-btn ${y === archiveSelectedYear ? 'active' : ''}" data-archive-year="${y}">
+            ${y}年
+          </button>
+        `).join('');
+
+        // 選択年の年間サマリー
+        const yearRecords = records.filter(r => r.date && r.date.startsWith(archiveSelectedYear));
+        const yStats = calcStats(yearRecords);
+        const yColor = yStats.profit > 0
+          ? 'color: var(--plus-color);'
+          : yStats.profit < 0
+            ? 'color: var(--minus-color);'
+            : 'color: var(--even-color);';
+
+        els.archiveYearBanner.innerHTML = `
+          <div>
+            <div style="font-size: 13px; font-weight: 800;">${archiveSelectedYear}年 年間合計</div>
+            <div class="num" style="font-size: 11px; color: var(--text-sub);">
+              ${yStats.count}戦 / 回収率 ${yStats.recoveryRate}%
+            </div>
+          </div>
+          <div class="num" style="font-size: 19px; font-weight: 900; ${yColor}">
+            ${formatSignedYen(yStats.profit)}
+          </div>
+        `;
+
+        // 1月〜12月タイル描画
+        const activeMonthPrefix = selectedDate.slice(0, 7);
+        const tiles = [];
+        for (let m = 1; m <= 12; m++) {
+          const mm = String(m).padStart(2, '0');
+          const ym = `${archiveSelectedYear}-${mm}`;
+          const mRecords = yearRecords.filter(r => r.date && r.date.startsWith(ym));
+          const mStats = calcStats(mRecords);
+          const hasData = mRecords.length > 0;
+          const isTarget = ym === activeMonthPrefix;
+
+          let valText = '記録なし';
+          let valColor = 'color: var(--text-muted); font-weight: 600;';
+          if (hasData) {
+            valText = formatCompactSignedYen(mStats.profit);
+            valColor = mStats.profit > 0
+              ? 'color: var(--plus-color);'
+              : mStats.profit < 0
+                ? 'color: var(--minus-color);'
+                : 'color: var(--even-color);';
+          }
+
+          tiles.push(`
+            <button type="button" class="month-tile ${hasData ? 'has-data' : ''} ${isTarget ? 'is-current-target' : ''}" data-jump-ym="${ym}">
+              <span class="month-tile-label">${m}月</span>
+              <span class="month-tile-val num" style="${valColor}">${valText}</span>
+              <span class="month-tile-sub num">${hasData ? `${mStats.count}戦 / ${mStats.recoveryRate}%` : '-'}</span>
+            </button>
+          `);
+        }
+        els.archiveMonthGrid.innerHTML = tiles.join('');
+      }
+
+      // =========================================
+      // 収支入力・編集モーダル制御
+      // =========================================
+      function renderFormChips() {
+        els.categoryChipGrid.innerHTML = CATEGORIES.map(cat => `
+          <button type="button" class="select-chip ${formCategory === cat ? 'active' : ''}" data-form-cat="${escapeHtml(cat)}">
+            ${escapeHtml(cat)}
+          </button>
+        `).join('');
+
+        els.betTypeChipGrid.innerHTML = BET_TYPES.map(bt => `
+          <button type="button" class="select-chip ${formBetType === bt ? 'active' : ''}" data-form-bet="${escapeHtml(bt)}">
+            ${escapeHtml(bt)}
+          </button>
+        `).join('');
+
+        els.recCustomBetInput.style.display = formBetType === 'その他' ? 'block' : 'none';
+      }
+
+      function updateLiveProfitPreview() {
+        const bet = Number(els.recBetAmountInput.value) || 0;
+        const pay = Number(els.recPayoutInput.value) || 0;
+        const diff = pay - bet;
+
+        els.liveProfitValue.textContent = formatSignedYen(diff);
+        els.liveProfitBox.classList.remove('is-plus', 'is-minus');
+        if (diff > 0) els.liveProfitBox.classList.add('is-plus');
+        if (diff < 0) els.liveProfitBox.classList.add('is-minus');
+      }
+
+      function openRecordModal(editItem = null) {
+        els.recordForm.reset();
+        els.editRecordId.value = '';
+
+        if (editItem) {
+          els.recordModalTitle.textContent = '収支を編集';
+          els.editRecordId.value = editItem.id;
+          formCategory = CATEGORIES.includes(editItem.category) ? editItem.category : 'その他';
+          els.recDateInput.value = editItem.date || selectedDate;
+          els.recTimeInput.value = editItem.time || getNowTimeStr();
+          els.recRaceInput.value = editItem.raceName || '';
+
+          if (BET_TYPES.includes(editItem.betType)) {
+            formBetType = editItem.betType;
+            els.recCustomBetInput.value = '';
+          } else {
+            formBetType = 'その他';
+            els.recCustomBetInput.value = editItem.betType || '';
+          }
+
+          els.recBetAmountInput.value = editItem.betAmount;
+          els.recPayoutInput.value = editItem.payoutAmount;
+          els.recMemoInput.value = editItem.memo || '';
+        } else {
+          els.recordModalTitle.textContent = '収支を記録';
+          els.recDateInput.value = selectedDate;
+          els.recTimeInput.value = getNowTimeStr();
+          els.recBetAmountInput.value = '';
+          els.recPayoutInput.value = '';
+          els.recCustomBetInput.value = '';
+        }
+
+        renderFormChips();
+        updateLiveProfitPreview();
+        els.recordModal.classList.add('open');
+      }
+
+      function closeRecordModal() {
+        els.recordModal.classList.remove('open');
+      }
+
+      // =========================================
+      // イベントリスナー登録
+      // =========================================
+
+      // 月単位ナビゲーション
+      els.selectedMonthInput.addEventListener('change', (e) => {
+        if (e.target.value) {
+          const [y, m] = e.target.value.split('-').map(Number);
+          const curDay = Number(selectedDate.split('-')[2]);
+          const maxDay = new Date(y, m, 0).getDate();
+          selectedDate = `${y}-${String(m).padStart(2, '0')}-${String(Math.min(curDay, maxDay)).padStart(2, '0')}`;
+          renderAll();
+        }
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        selectedDate = shiftMonthStr(selectedDate, -1);
+        renderAll();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        selectedDate = shiftMonthStr(selectedDate, 1);
+        renderAll();
+      });
+
+      // 日単位ナビゲーション
+      els.selectedDateInput.addEventListener('change', (e) => {
+        if (e.target.value) {
+          selectedDate = e.target.value;
+          renderAll();
+        }
+      });
+
+      document.getElementById('prevDayBtn').addEventListener('click', () => {
+        selectedDate = shiftDateStr(selectedDate, -1);
+        renderAll();
+      });
+
+      document.getElementById('nextDayBtn').addEventListener('click', () => {
+        selectedDate = shiftDateStr(selectedDate, 1);
+        renderAll();
+      });
+
+      document.getElementById('todayJumpBtn').addEventListener('click', () => {
+        selectedDate = getTodayStr();
+        renderAll();
+        showToast('今日の日付に戻りました');
+      });
+
+      // アーカイブモーダル操作
+      document.getElementById('openArchiveModalBtn').addEventListener('click', openArchiveModal);
+      document.getElementById('closeArchiveModalBtn').addEventListener('click', closeArchiveModal);
+      document.getElementById('cancelArchiveModalBtn').addEventListener('click', closeArchiveModal);
+
+      els.archiveYearTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-archive-year]');
+        if (!btn) return;
+        archiveSelectedYear = btn.dataset.archiveYear;
+        renderArchiveModal();
+      });
+
+      els.archiveMonthGrid.addEventListener('click', (e) => {
+        const tile = e.target.closest('[data-jump-ym]');
+        if (!tile) return;
+        const ym = tile.dataset.jumpYm; // YYYY-MM
+        // その月に記録があれば最新の記録日に、なければ1日に移動
+        const monthRecs = records
+          .filter(r => r.date && r.date.startsWith(ym))
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        selectedDate = monthRecs.length > 0 ? monthRecs[0].date : `${ym}-01`;
+        viewScope = 'month';
+        document.querySelectorAll('[data-scope]').forEach(b => {
+          b.classList.toggle('active', b.dataset.scope === 'month');
+        });
+        renderAll();
+        closeArchiveModal();
+        const [y, m] = ym.split('-');
+        showToast(`${y}年${Number(m)}月の収支を表示しました`);
+      });
+
+      // 表示期間スコープ切替（選択日のみ / この月すべて）
+      document.querySelectorAll('[data-scope]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          viewScope = btn.dataset.scope;
+          document.querySelectorAll('[data-scope]').forEach(b => b.classList.toggle('active', b === btn));
+          renderAll();
+        });
+      });
+
+      // 月間振り返りタブ切替（日別収支 / 種類別 / 券種別）
+      document.querySelectorAll('[data-bd-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          breakdownMode = btn.dataset.bdMode;
+          document.querySelectorAll('[data-bd-mode]').forEach(b => b.classList.toggle('active', b === btn));
+          renderAll();
+        });
+      });
+
+      // 日別収支の行タップでその日の履歴へジャンプ
+      els.breakdownContainer.addEventListener('click', (e) => {
+        const row = e.target.closest('[data-jump-date]');
+        if (!row) return;
+        selectedDate = row.dataset.jumpDate;
+        viewScope = 'day';
+        document.querySelectorAll('[data-scope]').forEach(b => {
+          b.classList.toggle('active', b.dataset.scope === 'day');
+        });
+        renderAll();
+        const [, mm, dd] = selectedDate.split('-');
+        showToast(`${Number(mm)}月${Number(dd)}日の履歴を表示しました`);
+      });
+
+      // ギャンブル種類フィルター
+      els.categoryFilterBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-filter-cat]');
+        if (!chip) return;
+        filterCategory = chip.dataset.filterCat;
+        renderAll();
+      });
+
+      // 収支入力モーダル開閉
+      document.getElementById('openRecordModalBtn').addEventListener('click', () => openRecordModal());
+      document.getElementById('closeRecordModalBtn').addEventListener('click', closeRecordModal);
+      document.getElementById('cancelRecordModalBtn').addEventListener('click', closeRecordModal);
+
+      // フォーム内の種類チップ選択
+      els.categoryChipGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-form-cat]');
+        if (!chip) return;
+        formCategory = chip.dataset.formCat;
+        if (formCategory === 'パチンコ・スロット') {
+          formBetType = 'パチンコ/スロット';
+        }
+        renderFormChips();
+      });
+
+      // フォーム内の券種チップ選択
+      els.betTypeChipGrid.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-form-bet]');
+        if (!chip) return;
+        formBetType = chip.dataset.formBet;
+        renderFormChips();
+        if (formBetType === 'その他') {
+          els.recCustomBetInput.focus();
+        }
+      });
+
+      // 金額クイック加算ボタン
+      document.querySelectorAll('.quick-money-btn[data-add]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetInput = btn.dataset.target === 'bet' ? els.recBetAmountInput : els.recPayoutInput;
+          const current = Number(targetInput.value) || 0;
+          const add = Number(btn.dataset.add) || 0;
+          targetInput.value = current + add;
+          updateLiveProfitPreview();
+        });
+      });
+
+      document.getElementById('setZeroPayoutBtn').addEventListener('click', () => {
+        els.recPayoutInput.value = 0;
+        updateLiveProfitPreview();
+      });
+
+      els.recBetAmountInput.addEventListener('input', updateLiveProfitPreview);
+      els.recPayoutInput.addEventListener('input', updateLiveProfitPreview);
+
+      // フォーム保存送信
+      els.recordForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = els.recDateInput.value || selectedDate;
+        const time = els.recTimeInput.value || '00:00';
+        const raceName = els.recRaceInput.value.trim();
+        const betType = formBetType === 'その他'
+          ? (els.recCustomBetInput.value.trim() || 'その他')
+          : formBetType;
+        const betAmount = Math.max(0, Math.round(Number(els.recBetAmountInput.value) || 0));
+        const payoutAmount = Math.max(0, Math.round(Number(els.recPayoutInput.value) || 0));
+        const memo = els.recMemoInput.value.trim();
+
+        const editId = els.editRecordId.value;
+        if (editId) {
+          const target = records.find(r => r.id === editId);
+          if (target) {
+            target.category = formCategory;
+            target.date = date;
+            target.time = time;
+            target.raceName = raceName;
+            target.betType = betType;
+            target.betAmount = betAmount;
+            target.payoutAmount = payoutAmount;
+            target.memo = memo;
+            showToast('収支を更新しました');
+          }
+        } else {
+          records.push({
+            id: generateId(),
+            category: formCategory,
+            date,
+            time,
+            raceName,
+            betType,
+            betAmount,
+            payoutAmount,
+            memo
+          });
+          showToast('収支を記録しました');
+        }
+
+        selectedDate = date;
+        saveRecords();
+        renderAll();
+        closeRecordModal();
+      });
+
+      // 履歴リスト内の編集・削除
+      els.recordListContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+
+        if (action === 'edit') {
+          const target = records.find(r => r.id === id);
+          if (target) openRecordModal(target);
+        } else if (action === 'delete') {
+          records = records.filter(r => r.id !== id);
+          saveRecords();
+          renderAll();
+          showToast('記録を削除しました');
+        }
+      });
+
+      // バックアップ・CSVエクスポートモーダル
+      document.getElementById('openBackupModalBtn').addEventListener('click', () => {
+        els.backupJsonTextarea.value = JSON.stringify(records, null, 2);
+        els.backupModal.classList.add('open');
+      });
+
+      function closeBackupModal() {
+        els.backupModal.classList.remove('open');
+      }
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackupModal);
+      document.getElementById('cancelBackupModalBtn').addEventListener('click', closeBackupModal);
+
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        els.backupJsonTextarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('JSONデータをコピーしました');
+        } catch (e) {
+          showToast('テキストを選択してコピーしてください');
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (records.length === 0) {
+          showToast('書き出すデータがありません');
+          return;
+        }
+        const header = ['日付', '時間', '種類', 'レース名', '券種', 'かけた金額', '結果後の金額', '収支', 'メモ'];
+        const sorted = [...records].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+        const lines = [header.join(',')];
+
+        sorted.forEach(r => {
+          const bet = Number(r.betAmount) || 0;
+          const pay = Number(r.payoutAmount) || 0;
+          const profit = pay - bet;
+          const cols = [
+            r.date,
+            r.time,
+            r.category,
+            r.raceName || '',
+            r.betType || '',
+            bet,
+            pay,
+            profit,
+            r.memo || ''
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+          lines.push(cols.join(','));
+        });
+
+        try {
+          const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+          const blob = new Blob([bom, lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `gambling_records_${getTodayStr()}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('CSVファイルを保存しました');
+        } catch (e) {
+          showToast('CSV保存に失敗しました');
+        }
+      });
+
+      document.getElementById('importJsonBtn').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(els.backupJsonTextarea.value.trim());
+          if (!Array.isArray(parsed)) {
+            showToast('データ形式が正しくありません');
+            return;
+          }
+          records = parsed;
+          saveRecords();
+          renderAll();
+          closeBackupModal();
+          showToast('データを復元しました');
+        } catch (e) {
+          showToast('JSONの読み込みに失敗しました');
+        }
+      });
+
+      // 背景タップでモーダル閉じる
+      [els.recordModal, els.archiveModal, els.backupModal].forEach(modal => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+      });
+
+      // 初期描画
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
