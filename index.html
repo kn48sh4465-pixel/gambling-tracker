@@ -109,8 +109,8 @@
     }
 
     .header-avatar-btn {
-      width: 40px;
-      height: 40px;
+      width: 70px;
+      height: 70px;
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid #fbbf24;
@@ -643,8 +643,8 @@
     }
 
     .empty-state-img {
-      width: 92px;
-      height: 92px;
+      width: 161px;
+      height: 161px;
       object-fit: cover;
       object-position: center top;
       border-radius: 18px;
@@ -1099,7 +1099,7 @@
     <header class="app-header">
       <div class="header-top">
         <div class="header-brand">
-          <button type="button" class="header-avatar-btn" id="openIllustrationModalBtn" title="収支管理イラストを表示" aria-label="収支管理イラストを表示">
+          <button type="button" class="header-avatar-btn" id="openIllustrationModalBtn" title="収支管理イラストを表示するにゃ" aria-label="収支管理イラストを表示するにゃ">
             <img src="kanri.JPG" alt="収支管理イラスト" class="header-avatar-img">
           </button>
           <span class="app-title">ギャンブル収支表</span>
@@ -1108,7 +1108,7 @@
           <button type="button" class="archive-jump-btn" id="openArchiveModalBtn">
             📅 月別・年別一覧
           </button>
-          <button type="button" class="icon-btn-header" id="openBackupModalBtn" title="バックアップ・CSV出力" aria-label="バックアップとCSV出力">
+          <button type="button" class="icon-btn-header" id="openBackupModalBtn" title="バックアップ・CSV出力するにゃ" aria-label="バックアップとCSV出力をするにゃ">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
@@ -1120,21 +1120,21 @@
       <div class="nav-stack">
         <!-- 月単位ナビゲーション（過去の月へ即移動） -->
         <div class="period-nav is-month-nav">
-          <button type="button" class="nav-arrow-btn" id="prevMonthBtn" aria-label="前月">◀ 前月</button>
+          <button type="button" class="nav-arrow-btn" id="prevMonthBtn" aria-label="前月に行くにゃ">◀ 前月</button>
           <div class="date-picker-wrap">
-            <input type="month" id="selectedMonthInput" class="header-month-input" aria-label="表示対象の年月">
+            <input type="month" id="selectedMonthInput" class="header-month-input" aria-label="表示対象の年月だにゃ">
             <button type="button" class="today-jump-btn" id="todayJumpBtn">今日</button>
           </div>
-          <button type="button" class="nav-arrow-btn" id="nextMonthBtn" aria-label="翌月">翌月 ▶</button>
+          <button type="button" class="nav-arrow-btn" id="nextMonthBtn" aria-label="翌月に行くにゃ">翌月 ▶</button>
         </div>
 
         <!-- 日単位ナビゲーション -->
         <div class="period-nav">
-          <button type="button" class="nav-arrow-btn" id="prevDayBtn" aria-label="前日">◀ 前日</button>
+          <button type="button" class="nav-arrow-btn" id="prevDayBtn" aria-label="前日に行くにゃ">◀ 前日</button>
           <div class="date-picker-wrap">
-            <input type="date" id="selectedDateInput" class="header-date-input" aria-label="表示対象の日付">
+            <input type="date" id="selectedDateInput" class="header-date-input" aria-label="表示対象の日付だにゃ">
           </div>
-          <button type="button" class="nav-arrow-btn" id="nextDayBtn" aria-label="翌日">翌日 ▶</button>
+          <button type="button" class="nav-arrow-btn" id="nextDayBtn" aria-label="翌日に行くにゃ">翌日 ▶</button>
         </div>
       </div>
 
@@ -1229,7 +1229,7 @@
     <!-- メインコンテンツ -->
     <main class="main-content">
       <!-- ① 戦績・収支履歴セクション -->
-      <section class="section-card" aria-label="収支履歴">
+      <section class="section-card" aria-label="収支履歴だにゃ">
         <div class="section-header">
           <h2 class="section-title" id="historySectionTitle">収支履歴</h2>
           <div class="scope-toggle" role="tablist">
@@ -1246,7 +1246,7 @@
       </section>
 
       <!-- ② 月間振り返り分析（日別一覧・種類別・券種別） -->
-      <section class="section-card" aria-label="月間振り返り集計">
+      <section class="section-card" aria-label="月間振り返り集計だにゃ">
         <div class="section-header">
           <h2 class="section-title" id="breakdownSectionTitle">選択月の振り返り</h2>
           <div class="scope-toggle">
@@ -1267,7 +1267,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        収支を記録する
+        収支を記録するにゃ
       </button>
     </div>
   </div>
@@ -1276,8 +1276,8 @@
   <div id="recordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="recordModalTitle" class="modal-title">収支を記録</h3>
-        <button type="button" class="mini-icon-btn" id="closeRecordModalBtn" aria-label="閉じる">✕</button>
+        <h3 id="recordModalTitle" class="modal-title">収支を記録するにゃ</h3>
+        <button type="button" class="mini-icon-btn" id="closeRecordModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
 
       <form id="recordForm">
@@ -1285,13 +1285,13 @@
 
         <!-- ギャンブルの種類 -->
         <div class="form-group">
-          <label class="form-label">ギャンブルの種類</label>
+          <label class="form-label">ギャンブルの種類だにゃ</label>
           <div id="categoryChipGrid" class="chip-select-grid"></div>
         </div>
 
         <!-- 日付 & 時間 -->
         <div class="form-group">
-          <label class="form-label">日付・時間</label>
+          <label class="form-label">日付・時間だにゃ</label>
           <div class="two-col-inputs">
             <input type="date" id="recDateInput" class="text-input" required>
             <input type="time" id="recTimeInput" class="text-input" required>
@@ -1300,15 +1300,15 @@
 
         <!-- レース名・機種名 -->
         <div class="form-group">
-          <label class="form-label" for="recRaceInput">レース名・対象（任意）</label>
+          <label class="form-label" for="recRaceInput">レース名・対象（任意だにゃ）</label>
           <input type="text" id="recRaceInput" class="text-input" placeholder="例：中山11R 有馬記念 / 園田5R / エヴァ15" maxlength="50">
         </div>
 
         <!-- 券種・買い方（複数選択対応） -->
         <div class="form-group">
           <div class="form-label-row">
-            <label class="form-label">券種・投資区分（複数選択OK）</label>
-            <span id="selectedBetCountBadge" class="multi-count-pill">1件選択中</span>
+            <label class="form-label">券種・投資区分（複数選択OKだにゃ）</label>
+            <span id="selectedBetCountBadge" class="multi-count-pill">1件選択中だにゃ</span>
           </div>
           <div id="betTypeChipGrid" class="chip-select-grid"></div>
           <div class="custom-bet-row">
@@ -1320,7 +1320,7 @@
         <!-- かけた金額 & 結果後の金額 -->
         <div class="two-col-inputs">
           <div class="form-group">
-            <label class="form-label" for="recBetAmountInput">かけた金額（合計投資）</label>
+            <label class="form-label" for="recBetAmountInput">かけた金額（合計投資だにゃ）</label>
             <div class="money-input-wrap">
               <input type="number" id="recBetAmountInput" class="text-input num" min="0" step="10" placeholder="0" required>
               <span class="yen-suffix">円</span>
@@ -1335,7 +1335,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="recPayoutInput">結果後の金額（合計回収）</label>
+            <label class="form-label" for="recPayoutInput">結果後の金額（合計回収だにゃ）</label>
             <div class="money-input-wrap">
               <input type="number" id="recPayoutInput" class="text-input num" min="0" step="10" placeholder="0" required>
               <span class="yen-suffix">円</span>
@@ -1351,19 +1351,19 @@
 
         <!-- 自動計算プラスマイナス収支プレビュー -->
         <div id="liveProfitBox" class="live-profit-box">
-          <span class="live-profit-label">今回のプラスマイナス収支</span>
+          <span class="live-profit-label">今回のプラスマイナス収支だにゃ</span>
           <span id="liveProfitValue" class="live-profit-val num">±0円</span>
         </div>
 
         <!-- メモ -->
         <div class="form-group">
-          <label class="form-label" for="recMemoInput">メモ（任意）</label>
+          <label class="form-label" for="recMemoInput">メモ（任意だにゃ）</label>
           <input type="text" id="recMemoInput" class="text-input" placeholder="例：複勝＋ワイドの2点買い / ルメール騎手" maxlength="100">
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn-block btn-secondary" id="cancelRecordModalBtn">キャンセル</button>
-          <button type="submit" class="btn-block btn-primary">保存する</button>
+          <button type="submit" class="btn-block btn-primary">保存するにゃ</button>
         </div>
       </form>
     </div>
@@ -1374,10 +1374,10 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h3 id="archiveModalTitle" class="modal-title">年別・月別収支アーカイブ</h3>
-        <button type="button" class="mini-icon-btn" id="closeArchiveModalBtn" aria-label="閉じる">✕</button>
+        <button type="button" class="mini-icon-btn" id="closeArchiveModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
       <p style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 10px;">
-        見たい月をタップすると、その月の収支・日別結果・全レース履歴へすぐに切り替わります。
+        見たい月をタップすれば、その月の収支とか日別結果、全レース履歴にすぐ切り替わるにゃ！
       </p>
 
       <!-- 年切り替えタブ -->
@@ -1390,7 +1390,7 @@
       <div id="archiveMonthGrid" class="month-grid-12"></div>
 
       <div class="modal-footer">
-        <button type="button" class="btn-block btn-secondary" id="cancelArchiveModalBtn">閉じる</button>
+        <button type="button" class="btn-block btn-secondary" id="cancelArchiveModalBtn">閉じるにゃ</button>
       </div>
     </div>
   </div>
@@ -1400,10 +1400,10 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <h3 id="backupModalTitle" class="modal-title">データ出力・バックアップ</h3>
-        <button type="button" class="mini-icon-btn" id="closeBackupModalBtn" aria-label="閉じる">✕</button>
+        <button type="button" class="mini-icon-btn" id="closeBackupModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
       <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 12px;">
-        記録データはスマホ内に自動保存されています。機種変更や履歴削除に備えてバックアップやCSV書き出しができます。
+        記録データはスマホの中に自動で保存されてるにゃ。機種変更とか履歴が消えちゃったときに備えて、バックアップやCSV書き出しもできるにゃよ〜！
       </p>
 
       <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
@@ -1416,13 +1416,13 @@
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="backupJsonTextarea">バックアップ用JSONデータ（貼り付けて復元も可能）</label>
+        <label class="form-label" for="backupJsonTextarea">バックアップ用JSONデータ（貼り付けて復元もできるにゃ）</label>
         <textarea id="backupJsonTextarea" class="text-input" rows="5" style="font-size: 12px; font-family: monospace;"></textarea>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn-block btn-secondary" id="cancelBackupModalBtn">閉じる</button>
-        <button type="button" class="btn-block btn-primary" id="importJsonBtn">JSONから復元</button>
+        <button type="button" class="btn-block btn-secondary" id="cancelBackupModalBtn">閉じるにゃ</button>
+        <button type="button" class="btn-block btn-primary" id="importJsonBtn">JSONから復元するにゃ</button>
       </div>
     </div>
   </div>
@@ -1431,14 +1431,14 @@
   <div id="illustrationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="illustrationModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="illustrationModalTitle" class="modal-title">収支管理</h3>
-        <button type="button" class="mini-icon-btn" id="closeIllustrationModalBtn" aria-label="閉じる">✕</button>
+        <h3 id="illustrationModalTitle" class="modal-title">収支管理だにゃ</h3>
+        <button type="button" class="mini-icon-btn" id="closeIllustrationModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
       <div class="illustration-preview-box">
         <img src="kanri.JPG" alt="収支管理イラスト" class="illustration-preview-img">
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-block btn-secondary" id="cancelIllustrationModalBtn">閉じる</button>
+        <button type="button" class="btn-block btn-secondary" id="cancelIllustrationModalBtn">閉じるにゃ</button>
       </div>
     </div>
   </div>
@@ -1643,7 +1643,7 @@
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
         } catch (e) {
-          console.error('データ読み込みエラー:', e);
+          console.error('データ読み込みエラーだにゃ:', e);
           return [];
         }
       }
@@ -1652,7 +1652,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
         } catch (e) {
-          showToast('保存に失敗しました');
+          showToast('保存に失敗しちゃったにゃ…');
         }
       }
 
@@ -1771,8 +1771,8 @@
 
         // 6. 戦績リスト描画
         els.historySectionTitle.textContent = viewScope === 'day'
-          ? `${mNum}月${dNum}日の収支履歴`
-          : `${yearPrefix}年${mNum}月の全履歴`;
+          ? `${mNum}月${dNum}日の収支履歴だにゃ`
+          : `${yearPrefix}年${mNum}月の全履歴だにゃ`;
 
         const scopedRecords = viewScope === 'day' ? dayRecords : monthRecords;
         const filteredRecords = filterCategory === 'ALL'
@@ -1782,7 +1782,7 @@
         renderRecordList(filteredRecords);
 
         // 7. 月間振り返り（日別収支 / 種類別 / 券種別）
-        els.breakdownSectionTitle.textContent = `${yearPrefix}年${mNum}月の振り返り`;
+        els.breakdownSectionTitle.textContent = `${yearPrefix}年${mNum}月の振り返りだにゃ`;
         renderBreakdown(monthRecords);
       }
 
@@ -1800,8 +1800,8 @@
           els.recordListContainer.innerHTML = `
             <div class="empty-state">
               <img src="kanri.JPG" alt="収支管理イラスト" class="empty-state-img">
-              ${viewScope === 'day' ? 'この日の収支記録はまだありません。' : 'この月の収支記録はまだありません。'}<br>
-              下の「＋ 収支を記録する」から追加、または上部の「📅 月別・年別一覧」から過去データを確認できます。
+              ${viewScope === 'day' ? 'この日の収支記録はまだないにゃ〜。' : 'この月の収支記録はまだないにゃ〜。'}<br>
+              下の「＋ 収支を記録するにゃ」から追加できるし、上の「📅 月別・年別一覧」から過去の記録も見れるにゃよ！
             </div>
           `;
           return;
@@ -1835,7 +1835,7 @@
               </div>
               <div class="record-main-row">
                 <div class="record-info">
-                  <div class="record-race">${escapeHtml(r.raceName || 'レース・対象未入力')}</div>
+                  <div class="record-race">${escapeHtml(r.raceName || 'レース・対象未入力だにゃ')}</div>
                   <div class="record-money-flow num">
                     投資 ${formatYen(bet)} → 回収 ${formatYen(pay)}
                   </div>
@@ -1844,12 +1844,12 @@
                 <div class="record-right">
                   <div class="record-profit num ${profitClass}">${formatSignedYen(profit)}</div>
                   <div class="record-actions">
-                    <button type="button" class="mini-icon-btn" data-action="edit" data-id="${r.id}" aria-label="編集">
+                    <button type="button" class="mini-icon-btn" data-action="edit" data-id="${r.id}" aria-label="編集するにゃ">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
                       </svg>
                     </button>
-                    <button type="button" class="mini-icon-btn" data-action="delete" data-id="${r.id}" aria-label="削除">
+                    <button type="button" class="mini-icon-btn" data-action="delete" data-id="${r.id}" aria-label="削除するにゃ">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
                       </svg>
@@ -1864,7 +1864,7 @@
 
       function renderBreakdown(monthRecords) {
         if (monthRecords.length === 0) {
-          els.breakdownContainer.innerHTML = `<div class="empty-state">この月のデータはまだありません</div>`;
+          els.breakdownContainer.innerHTML = `<div class="empty-state">この月のデータはまだないにゃ〜。</div>`;
           return;
         }
 
@@ -1960,7 +1960,7 @@
           .sort((a, b) => b.stats.profit - a.stats.profit);
 
         const noteHtml = hasMultiBetRecord
-          ? `<div class="breakdown-note">※複数券種を選んだ記録は、選択した各券種に含めて集計しています。</div>`
+          ? `<div class="breakdown-note">※複数券種を選んだ記録は、選んだ各券種に含めて集計してるにゃ。</div>`
           : '';
 
         els.breakdownContainer.innerHTML = noteHtml + rows.map(row => {
@@ -2028,7 +2028,7 @@
 
         els.archiveYearBanner.innerHTML = `
           <div>
-            <div style="font-size: 13px; font-weight: 800;">${archiveSelectedYear}年 年間合計</div>
+            <div style="font-size: 13px; font-weight: 800;">${archiveSelectedYear}年 年間合計だにゃ</div>
             <div class="num" style="font-size: 11px; color: var(--text-sub);">
               ${yStats.count}戦 / 回収率 ${yStats.recoveryRate}%
             </div>
@@ -2048,7 +2048,7 @@
           const hasData = mRecords.length > 0;
           const isTarget = ym === activeMonthPrefix;
 
-          let valText = '記録なし';
+          let valText = '記録なしにゃ';
           let valColor = 'color: var(--text-muted); font-weight: 600;';
           if (hasData) {
             valText = formatCompactSignedYen(mStats.profit);
@@ -2089,8 +2089,8 @@
         });
 
         els.selectedBetCountBadge.textContent = formBetTypes.length > 0
-          ? `${formBetTypes.length}件選択中`
-          : '未選択';
+          ? `${formBetTypes.length}件選択中だにゃ`
+          : '未選択だにゃ';
 
         els.betTypeChipGrid.innerHTML = allAvailableBets.map(bt => {
           const isSelected = formBetTypes.includes(bt);
@@ -2118,7 +2118,7 @@
         els.editRecordId.value = '';
 
         if (editItem) {
-          els.recordModalTitle.textContent = '収支を編集';
+          els.recordModalTitle.textContent = '収支を編集するにゃ';
           els.editRecordId.value = editItem.id;
           formCategory = CATEGORIES.includes(editItem.category) ? editItem.category : 'その他';
           els.recDateInput.value = editItem.date || selectedDate;
@@ -2132,7 +2132,7 @@
           els.recPayoutInput.value = editItem.payoutAmount;
           els.recMemoInput.value = editItem.memo || '';
         } else {
-          els.recordModalTitle.textContent = '収支を記録';
+          els.recordModalTitle.textContent = '収支を記録するにゃ';
           els.recDateInput.value = selectedDate;
           els.recTimeInput.value = getNowTimeStr();
           els.recBetAmountInput.value = '';
@@ -2208,7 +2208,7 @@
       document.getElementById('todayJumpBtn').addEventListener('click', () => {
         selectedDate = getTodayStr();
         renderAll();
-        showToast('今日の日付に戻りました');
+        showToast('今日の日付に戻ったにゃ！');
       });
 
       // アーカイブモーダル操作
@@ -2239,7 +2239,7 @@
         renderAll();
         closeArchiveModal();
         const [y, m] = ym.split('-');
-        showToast(`${y}年${Number(m)}月の収支を表示しました`);
+        showToast(`${y}年${Number(m)}月の収支を表示したにゃ！`);
       });
 
       // 表示期間スコープ切替（選択日のみ / この月すべて）
@@ -2271,7 +2271,7 @@
         });
         renderAll();
         const [, mm, dd] = selectedDate.split('-');
-        showToast(`${Number(mm)}月${Number(dd)}日の履歴を表示しました`);
+        showToast(`${Number(mm)}月${Number(dd)}日の履歴を表示したにゃ！`);
       });
 
       // ギャンブル種類フィルター
@@ -2320,7 +2320,7 @@
         }
         els.recCustomBetInput.value = '';
         renderFormChips();
-        showToast(`「${val}」を選択に追加しました`);
+        showToast(`「${val}」を選択に追加したにゃ！`);
       }
 
       document.getElementById('addCustomBetBtn').addEventListener('click', addCustomBetType);
@@ -2387,7 +2387,7 @@
             target.betAmount = betAmount;
             target.payoutAmount = payoutAmount;
             target.memo = memo;
-            showToast('収支を更新しました');
+            showToast('収支を更新したにゃ！');
           }
         } else {
           records.push({
@@ -2402,7 +2402,7 @@
             payoutAmount,
             memo
           });
-          showToast('収支を記録しました');
+          showToast('収支を記録したにゃ！');
         }
 
         selectedDate = date;
@@ -2425,7 +2425,7 @@
           records = records.filter(r => r.id !== id);
           saveRecords();
           renderAll();
-          showToast('記録を削除しました');
+          showToast('記録を削除したにゃ！');
         }
       });
 
@@ -2445,15 +2445,15 @@
         els.backupJsonTextarea.select();
         try {
           document.execCommand('copy');
-          showToast('JSONデータをコピーしました');
+          showToast('JSONデータをコピーしたにゃ！');
         } catch (e) {
-          showToast('テキストを選択してコピーしてください');
+          showToast('テキストを選択してコピーしてほしいにゃ〜');
         }
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
         if (records.length === 0) {
-          showToast('書き出すデータがありません');
+          showToast('書き出すデータがないにゃ…');
           return;
         }
         const header = ['日付', '時間', '種類', 'レース名', '券種', 'かけた金額', '結果後の金額', '収支', 'メモ'];
@@ -2490,9 +2490,9 @@
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast('CSVファイルを保存しました');
+          showToast('CSVファイルを保存したにゃ！');
         } catch (e) {
-          showToast('CSV保存に失敗しました');
+          showToast('CSV保存に失敗しちゃったにゃ…');
         }
       });
 
@@ -2500,16 +2500,16 @@
         try {
           const parsed = JSON.parse(els.backupJsonTextarea.value.trim());
           if (!Array.isArray(parsed)) {
-            showToast('データ形式が正しくありません');
+            showToast('データ形式が正しくないにゃ…');
             return;
           }
           records = parsed;
           saveRecords();
           renderAll();
           closeBackupModal();
-          showToast('データを復元しました');
+          showToast('データを復元したにゃ！');
         } catch (e) {
-          showToast('JSONの読み込みに失敗しました');
+          showToast('JSONの読み込みに失敗しちゃったにゃ…');
         }
       });
 
