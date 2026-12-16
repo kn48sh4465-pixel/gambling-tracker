@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ギャンブル収支表</title>
+  <title>競馬複勝収支表</title>
 
   <!-- iPhone Safari ホーム画面追加時の全画面アプリ化設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="収支表">
+  <meta name="apple-mobile-web-app-title" content="複勝収支表">
   <meta name="theme-color" content="#133828">
   <link rel="apple-touch-icon" href="kanri.JPG">
 
@@ -462,10 +462,6 @@
 
     .cat-badge[data-cat="JRA"] { background: #dcfce7; color: #166534; }
     .cat-badge[data-cat="NAR"] { background: #fef3c7; color: #92400e; }
-    .cat-badge[data-cat="競輪"] { background: #dbeafe; color: #1e40af; }
-    .cat-badge[data-cat="ボートレース"] { background: #e0f2fe; color: #075985; }
-    .cat-badge[data-cat="オートレース"] { background: #f3e8ff; color: #6b21a8; }
-    .cat-badge[data-cat="パチンコ・スロット"] { background: #fce7f3; color: #9d174d; }
 
     .bet-badge {
       font-size: 11px;
@@ -561,7 +557,7 @@
     }
 
     /* =========================================
-       月間の日別収支・種類別・券種別テーブル
+       月間の日別収支・開催区分別・単勝人気別・騎手別テーブル
        ========================================= */
     .breakdown-list {
       display: flex;
@@ -907,32 +903,6 @@
       box-shadow: 0 2px 6px rgba(20, 69, 47, 0.22);
     }
 
-    .custom-bet-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .custom-bet-row .text-input {
-      padding: 8px 11px;
-      font-size: 14px;
-    }
-
-    .custom-add-btn {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border: 1px solid var(--primary-light);
-      font-size: 13px;
-      font-weight: 800;
-      padding: 0 14px;
-      border-radius: 11px;
-      white-space: nowrap;
-    }
-
-    .custom-add-btn:active {
-      background: var(--primary-light);
-    }
-
     .two-col-inputs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1015,6 +985,7 @@
       margin-bottom: 14px;
       border: 1px solid var(--border-color);
       background: var(--bg-subtle);
+      gap: 10px;
     }
 
     .live-profit-box.is-plus {
@@ -1029,6 +1000,24 @@
       color: var(--minus-color);
     }
 
+    .live-profit-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .live-profit-chara {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid #e5b842;
+      flex-shrink: 0;
+      background: #ffffff;
+    }
+
     .live-profit-label {
       font-size: 13px;
       font-weight: 800;
@@ -1037,6 +1026,7 @@
     .live-profit-val {
       font-size: 22px;
       font-weight: 900;
+      flex-shrink: 0;
     }
 
     .modal-footer {
@@ -1100,9 +1090,9 @@
       <div class="header-top">
         <div class="header-brand">
           <button type="button" class="header-avatar-btn" id="openIllustrationModalBtn" title="収支管理イラストを表示するにゃ" aria-label="収支管理イラストを表示するにゃ">
-            <img src="kanri.JPG" alt="収支管理イラスト" class="header-avatar-img">
+            <img id="headerAvatarImg" src="kanri.JPG" alt="収支管理イラスト" class="header-avatar-img">
           </button>
-          <span class="app-title">ギャンブル収支表</span>
+          <span class="app-title">競馬複勝収支表</span>
         </div>
         <div class="header-actions">
           <button type="button" class="archive-jump-btn" id="openArchiveModalBtn">
@@ -1229,30 +1219,31 @@
     <!-- メインコンテンツ -->
     <main class="main-content">
       <!-- ① 戦績・収支履歴セクション -->
-      <section class="section-card" aria-label="収支履歴だにゃ">
+      <section class="section-card" aria-label="複勝収支履歴だにゃ">
         <div class="section-header">
-          <h2 class="section-title" id="historySectionTitle">収支履歴</h2>
+          <h2 class="section-title" id="historySectionTitle">複勝収支履歴</h2>
           <div class="scope-toggle" role="tablist">
             <button type="button" class="scope-btn active" data-scope="day">選択日のみ</button>
             <button type="button" class="scope-btn" data-scope="month">この月すべて</button>
           </div>
         </div>
 
-        <!-- ギャンブルの種類フィルター -->
+        <!-- 競馬区分フィルター（JRA / NAR） -->
         <div id="categoryFilterBar" class="category-filter-scroll"></div>
 
         <!-- 履歴リスト -->
         <div id="recordListContainer" class="record-list"></div>
       </section>
 
-      <!-- ② 月間振り返り分析（日別一覧・種類別・券種別） -->
+      <!-- ② 月間振り返り分析（日別収支・開催別・単勝人気別・騎手別） -->
       <section class="section-card" aria-label="月間振り返り集計だにゃ">
         <div class="section-header">
           <h2 class="section-title" id="breakdownSectionTitle">選択月の振り返り</h2>
           <div class="scope-toggle">
             <button type="button" class="scope-btn active" data-bd-mode="daily">日別収支</button>
-            <button type="button" class="scope-btn" data-bd-mode="category">種類別</button>
-            <button type="button" class="scope-btn" data-bd-mode="betType">券種別</button>
+            <button type="button" class="scope-btn" data-bd-mode="category">開催別</button>
+            <button type="button" class="scope-btn" data-bd-mode="popularity">単勝人気別</button>
+            <button type="button" class="scope-btn" data-bd-mode="jockey">騎手別</button>
           </div>
         </div>
         <div id="breakdownContainer" class="breakdown-list"></div>
@@ -1267,7 +1258,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
         </svg>
-        収支を記録するにゃ
+        複勝収支を記録するにゃ
       </button>
     </div>
   </div>
@@ -1276,16 +1267,19 @@
   <div id="recordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="recordModalTitle" class="modal-title">収支を記録するにゃ</h3>
+        <h3 id="recordModalTitle" class="modal-title">複勝収支を記録するにゃ</h3>
         <button type="button" class="mini-icon-btn" id="closeRecordModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
 
       <form id="recordForm">
         <input type="hidden" id="editRecordId">
 
-        <!-- ギャンブルの種類 -->
+        <!-- 競馬区分（JRA / NAR）・券種（複勝固定） -->
         <div class="form-group">
-          <label class="form-label">ギャンブルの種類だにゃ</label>
+          <div class="form-label-row">
+            <label class="form-label">開催区分だにゃ</label>
+            <span class="multi-count-pill">券種：複勝専用</span>
+          </div>
           <div id="categoryChipGrid" class="chip-select-grid"></div>
         </div>
 
@@ -1298,29 +1292,32 @@
           </div>
         </div>
 
-        <!-- レース名・機種名 -->
+        <!-- レース名・開催場 -->
         <div class="form-group">
-          <label class="form-label" for="recRaceInput">レース名・対象（任意だにゃ）</label>
-          <input type="text" id="recRaceInput" class="text-input" placeholder="例：中山11R 有馬記念 / 園田5R / エヴァ15" maxlength="50">
+          <label class="form-label" for="recRaceInput">レース名・開催場（任意だにゃ）</label>
+          <input type="text" id="recRaceInput" class="text-input" placeholder="例：京都11R / 中山11R 有馬記念 / 園田5R / 金沢8R" maxlength="50">
         </div>
 
-        <!-- 券種・買い方（複数選択対応） -->
-        <div class="form-group">
-          <div class="form-label-row">
-            <label class="form-label">券種・投資区分（複数選択OKだにゃ）</label>
-            <span id="selectedBetCountBadge" class="multi-count-pill">1件選択中だにゃ</span>
+        <!-- 単勝人気 & 騎手（手入力） -->
+        <div class="two-col-inputs">
+          <div class="form-group">
+            <label class="form-label" for="recPopularityInput">単勝人気（手入力だにゃ）</label>
+            <div class="money-input-wrap">
+              <input type="number" id="recPopularityInput" class="text-input num" min="1" max="18" step="1" placeholder="例：3">
+              <span class="yen-suffix">人気</span>
+            </div>
           </div>
-          <div id="betTypeChipGrid" class="chip-select-grid"></div>
-          <div class="custom-bet-row">
-            <input type="text" id="recCustomBetInput" class="text-input" placeholder="自由入力（例：BOX、フォーメーション等）" maxlength="25">
-            <button type="button" id="addCustomBetBtn" class="custom-add-btn">＋追加</button>
+
+          <div class="form-group">
+            <label class="form-label" for="recJockeyInput">騎手（手入力だにゃ）</label>
+            <input type="text" id="recJockeyInput" class="text-input" placeholder="例：ルメール / 武豊 / 吉村智洋" maxlength="20">
           </div>
         </div>
 
         <!-- かけた金額 & 結果後の金額 -->
         <div class="two-col-inputs">
           <div class="form-group">
-            <label class="form-label" for="recBetAmountInput">かけた金額（合計投資だにゃ）</label>
+            <label class="form-label" for="recBetAmountInput">購入金額（投資額だにゃ）</label>
             <div class="money-input-wrap">
               <input type="number" id="recBetAmountInput" class="text-input num" min="0" step="10" placeholder="0" required>
               <span class="yen-suffix">円</span>
@@ -1335,7 +1332,7 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="recPayoutInput">結果後の金額（合計回収だにゃ）</label>
+            <label class="form-label" for="recPayoutInput">払戻金額（回収額だにゃ）</label>
             <div class="money-input-wrap">
               <input type="number" id="recPayoutInput" class="text-input num" min="0" step="10" placeholder="0" required>
               <span class="yen-suffix">円</span>
@@ -1349,16 +1346,19 @@
           </div>
         </div>
 
-        <!-- 自動計算プラスマイナス収支プレビュー -->
+        <!-- 自動計算プラスマイナス収支プレビュー（イラスト連動） -->
         <div id="liveProfitBox" class="live-profit-box">
-          <span class="live-profit-label">今回のプラスマイナス収支だにゃ</span>
+          <div class="live-profit-left">
+            <img id="liveProfitImg" src="kanri.JPG" alt="収支判定イラスト" class="live-profit-chara">
+            <span class="live-profit-label">今回の複勝プラスマイナス収支だにゃ</span>
+          </div>
           <span id="liveProfitValue" class="live-profit-val num">±0円</span>
         </div>
 
         <!-- メモ -->
         <div class="form-group">
           <label class="form-label" for="recMemoInput">メモ（任意だにゃ）</label>
-          <input type="text" id="recMemoInput" class="text-input" placeholder="例：複勝＋ワイドの2点買い / ルメール騎手" maxlength="100">
+          <input type="text" id="recMemoInput" class="text-input" placeholder="例：先行有利・馬場状態・複勝1点勝負" maxlength="100">
         </div>
 
         <div class="modal-footer">
@@ -1373,11 +1373,11 @@
   <div id="archiveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="archiveModalTitle" class="modal-title">年別・月別収支アーカイブ</h3>
+        <h3 id="archiveModalTitle" class="modal-title">年別・月別複勝収支アーカイブ</h3>
         <button type="button" class="mini-icon-btn" id="closeArchiveModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
       <p style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 10px;">
-        見たい月をタップすれば、その月の収支とか日別結果、全レース履歴にすぐ切り替わるにゃ！
+        見たい月をタップすれば、その月の複勝収支とか日別結果、全レース履歴にすぐ切り替わるにゃ！
       </p>
 
       <!-- 年切り替えタブ -->
@@ -1431,11 +1431,11 @@
   <div id="illustrationModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="illustrationModalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h3 id="illustrationModalTitle" class="modal-title">収支管理だにゃ</h3>
+        <h3 id="illustrationModalTitle" class="modal-title">複勝収支管理だにゃ</h3>
         <button type="button" class="mini-icon-btn" id="closeIllustrationModalBtn" aria-label="閉じるにゃ">✕</button>
       </div>
       <div class="illustration-preview-box">
-        <img src="kanri.JPG" alt="収支管理イラスト" class="illustration-preview-img">
+        <img id="illustrationModalImg" src="kanri.JPG" alt="収支管理イラスト" class="illustration-preview-img">
       </div>
       <div class="modal-footer">
         <button type="button" class="btn-block btn-secondary" id="cancelIllustrationModalBtn">閉じるにゃ</button>
@@ -1445,8 +1445,8 @@
 
   <script>
     /**
-     * ギャンブル収支表 Webアプリ
-     * 複数券種選択対応 / 1日・1ヶ月・年間・累計の自動計算 / 過去月アーカイブ / localStorage保存
+     * 競馬複勝専用収支表 Webアプリ
+     * 複勝特化（単勝人気・騎手手入力対応） / 1日・1ヶ月・年間・累計の自動計算 / 過去月アーカイブ / localStorage保存
      */
     (function () {
       'use strict';
@@ -1455,45 +1455,32 @@
 
       const CATEGORIES = [
         'JRA',
-        'NAR',
-        '競輪',
-        'ボートレース',
-        'オートレース',
-        'パチンコ・スロット',
-        'その他'
+        'NAR'
       ];
 
-      const DEFAULT_BET_TYPES = [
-        '単勝',
-        '複勝',
-        '枠連',
-        '馬連',
-        'ワイド',
-        '馬単',
-        '3連複',
-        '3連単',
-        'WIN5',
-        '2車単',
-        '2車複',
-        '2連単',
-        'パチンコ/スロット'
-      ];
+      const FIXED_BET_TYPE = '複勝';
+
+      const ILLUST = {
+        normal: 'kanri.JPG',
+        win: 'win.JPG',
+        lose: 'lose.JPG'
+      };
 
       // アプリ状態
       let records = loadRecords();
       let selectedDate = getTodayStr();
       let viewScope = 'day'; // 'day' | 'month'
       let filterCategory = 'ALL';
-      let breakdownMode = 'daily'; // 'daily' | 'category' | 'betType'
+      let breakdownMode = 'daily'; // 'daily' | 'category' | 'popularity' | 'jockey'
       let archiveSelectedYear = selectedDate.slice(0, 4);
 
-      // フォーム一時選択状態（券種は複数選択できる配列で管理）
+      // フォーム一時選択状態
       let formCategory = 'JRA';
-      let formBetTypes = ['複勝'];
 
       // DOM要素キャッシュ
       const els = {
         toast: document.getElementById('toast'),
+        headerAvatarImg: document.getElementById('headerAvatarImg'),
         selectedMonthInput: document.getElementById('selectedMonthInput'),
         selectedDateInput: document.getElementById('selectedDateInput'),
         // 4カードサマリー
@@ -1527,12 +1514,12 @@
         recDateInput: document.getElementById('recDateInput'),
         recTimeInput: document.getElementById('recTimeInput'),
         recRaceInput: document.getElementById('recRaceInput'),
-        selectedBetCountBadge: document.getElementById('selectedBetCountBadge'),
-        betTypeChipGrid: document.getElementById('betTypeChipGrid'),
-        recCustomBetInput: document.getElementById('recCustomBetInput'),
+        recPopularityInput: document.getElementById('recPopularityInput'),
+        recJockeyInput: document.getElementById('recJockeyInput'),
         recBetAmountInput: document.getElementById('recBetAmountInput'),
         recPayoutInput: document.getElementById('recPayoutInput'),
         liveProfitBox: document.getElementById('liveProfitBox'),
+        liveProfitImg: document.getElementById('liveProfitImg'),
         liveProfitValue: document.getElementById('liveProfitValue'),
         recMemoInput: document.getElementById('recMemoInput'),
         // アーカイブモーダル
@@ -1544,20 +1531,17 @@
         backupModal: document.getElementById('backupModal'),
         backupJsonTextarea: document.getElementById('backupJsonTextarea'),
         // イラスト拡大モーダル
-        illustrationModal: document.getElementById('illustrationModal')
+        illustrationModal: document.getElementById('illustrationModal'),
+        illustrationModalTitle: document.getElementById('illustrationModalTitle'),
+        illustrationModalImg: document.getElementById('illustrationModalImg')
       };
 
       // =========================================
-      // 券種データの正規化（過去データの文字列・配列両対応）
+      // イラスト判定ヘルパー
       // =========================================
-      function normalizeBetTypes(record) {
-        if (Array.isArray(record.betTypes) && record.betTypes.length > 0) {
-          return record.betTypes.filter(Boolean);
-        }
-        if (typeof record.betType === 'string' && record.betType.trim() !== '') {
-          return record.betType.split(/[・,、/]/).map(s => s.trim()).filter(Boolean);
-        }
-        return [];
+      function getIllustrationByProfit(profit, hasData = true) {
+        if (!hasData || profit === 0) return ILLUST.normal;
+        return profit > 0 ? ILLUST.win : ILLUST.lose;
       }
 
       // =========================================
@@ -1766,13 +1750,24 @@
           `${allStats.count}戦`
         );
 
+        // ヘッダーイラストの更新（選択スコープの収支に応じて切替）
+        const activeStats = viewScope === 'day' ? dayStats : monthStats;
+        const headerImgSrc = getIllustrationByProfit(activeStats.profit, activeStats.count > 0);
+        els.headerAvatarImg.src = headerImgSrc;
+        els.illustrationModalImg.src = headerImgSrc;
+        els.illustrationModalTitle.textContent = activeStats.count === 0 || activeStats.profit === 0
+          ? '複勝収支管理だにゃ'
+          : activeStats.profit > 0
+            ? '複勝的中・プラス収支だにゃ！'
+            : 'ドンマイだにゃ…次で取り返すにゃ！';
+
         // 5. フィルターチップ描画
         renderCategoryFilterBar();
 
         // 6. 戦績リスト描画
         els.historySectionTitle.textContent = viewScope === 'day'
-          ? `${mNum}月${dNum}日の収支履歴だにゃ`
-          : `${yearPrefix}年${mNum}月の全履歴だにゃ`;
+          ? `${mNum}月${dNum}日の複勝履歴だにゃ`
+          : `${yearPrefix}年${mNum}月の複勝全履歴だにゃ`;
 
         const scopedRecords = viewScope === 'day' ? dayRecords : monthRecords;
         const filteredRecords = filterCategory === 'ALL'
@@ -1781,7 +1776,7 @@
 
         renderRecordList(filteredRecords);
 
-        // 7. 月間振り返り（日別収支 / 種類別 / 券種別）
+        // 7. 月間振り返り（日別収支 / 開催別 / 単勝人気別 / 騎手別）
         els.breakdownSectionTitle.textContent = `${yearPrefix}年${mNum}月の振り返りだにゃ`;
         renderBreakdown(monthRecords);
       }
@@ -1800,8 +1795,8 @@
           els.recordListContainer.innerHTML = `
             <div class="empty-state">
               <img src="kanri.JPG" alt="収支管理イラスト" class="empty-state-img">
-              ${viewScope === 'day' ? 'この日の収支記録はまだないにゃ〜。' : 'この月の収支記録はまだないにゃ〜。'}<br>
-              下の「＋ 収支を記録するにゃ」から追加できるし、上の「📅 月別・年別一覧」から過去の記録も見れるにゃよ！
+              ${viewScope === 'day' ? 'この日の複勝収支記録はまだないにゃ〜。' : 'この月の複勝収支記録はまだないにゃ〜。'}<br>
+              下の「＋ 複勝収支を記録するにゃ」から追加できるし、上の「📅 月別・年別一覧」から過去の記録も見れるにゃよ！
             </div>
           `;
           return;
@@ -1819,25 +1814,29 @@
           const profit = pay - bet;
           const profitClass = getProfitClass(profit);
           const dateShort = r.date ? r.date.slice(5).replace('-', '/') : '';
-          const betTypes = normalizeBetTypes(r);
-          const betBadgesHtml = betTypes
-            .map(bt => `<span class="bet-badge">${escapeHtml(bt)}</span>`)
-            .join('');
+          const popBadgeHtml = r.winPopularity
+            ? `<span class="bet-badge">単勝${escapeHtml(r.winPopularity)}番人気</span>`
+            : '';
+          const jockeyBadgeHtml = r.jockey
+            ? `<span class="bet-badge">騎手:${escapeHtml(r.jockey)}</span>`
+            : '';
 
           return `
             <article class="record-card ${profitClass}">
               <div class="record-top-row">
                 <div class="record-badges">
                   <span class="cat-badge" data-cat="${escapeHtml(r.category)}">${escapeHtml(r.category)}</span>
-                  ${betBadgesHtml}
+                  <span class="bet-badge">${FIXED_BET_TYPE}</span>
+                  ${popBadgeHtml}
+                  ${jockeyBadgeHtml}
                 </div>
                 <span class="record-datetime num">${dateShort} ${escapeHtml(r.time || '')}</span>
               </div>
               <div class="record-main-row">
                 <div class="record-info">
-                  <div class="record-race">${escapeHtml(r.raceName || 'レース・対象未入力だにゃ')}</div>
+                  <div class="record-race">${escapeHtml(r.raceName || 'レース・開催場未入力だにゃ')}</div>
                   <div class="record-money-flow num">
-                    投資 ${formatYen(bet)} → 回収 ${formatYen(pay)}
+                    購入 ${formatYen(bet)} → 払戻 ${formatYen(pay)}
                   </div>
                   ${r.memo ? `<div class="record-memo">${escapeHtml(r.memo)}</div>` : ''}
                 </div>
@@ -1906,11 +1905,11 @@
           return;
         }
 
-        // 種類別モード
+        // 開催区分別モード（JRA / NAR）
         if (breakdownMode === 'category') {
           const groups = {};
           monthRecords.forEach(r => {
-            const key = r.category || 'その他';
+            const key = r.category || 'JRA';
             if (!groups[key]) groups[key] = [];
             groups[key].push(r);
           });
@@ -1942,28 +1941,57 @@
           return;
         }
 
-        // 券種別モード（複数選択された券種はそれぞれの券種に含まれる戦績として集計）
-        const groups = {};
-        let hasMultiBetRecord = false;
-        monthRecords.forEach(r => {
-          const bts = normalizeBetTypes(r);
-          if (bts.length > 1) hasMultiBetRecord = true;
-          const keys = bts.length > 0 ? bts : ['未指定'];
-          keys.forEach(bt => {
-            if (!groups[bt]) groups[bt] = [];
-            groups[bt].push(r);
+        // 単勝人気別モード
+        if (breakdownMode === 'popularity') {
+          const groups = {};
+          monthRecords.forEach(r => {
+            const popVal = String(r.winPopularity || '').trim();
+            const key = popVal ? `${popVal}番人気` : '人気未入力';
+            const sortOrder = popVal ? Number(popVal) : 999;
+            if (!groups[key]) groups[key] = { items: [], sortOrder };
+            groups[key].items.push(r);
           });
+
+          const rows = Object.entries(groups)
+            .map(([name, data]) => ({ name, sortOrder: data.sortOrder, stats: calcStats(data.items) }))
+            .sort((a, b) => a.sortOrder - b.sortOrder);
+
+          els.breakdownContainer.innerHTML = rows.map(row => {
+            const colorStyle = row.stats.profit > 0
+              ? 'color: var(--plus-color);'
+              : row.stats.profit < 0
+                ? 'color: var(--minus-color);'
+                : 'color: var(--even-color);';
+
+            return `
+              <div class="breakdown-row">
+                <div class="breakdown-left">
+                  <span class="breakdown-name">${escapeHtml(row.name)}</span>
+                  <span class="breakdown-sub num">${row.stats.count}戦${row.stats.winCount}勝 / 投資 ${row.stats.betTotal.toLocaleString()}円</span>
+                </div>
+                <div class="breakdown-right num">
+                  <div class="breakdown-profit" style="${colorStyle}">${formatSignedYen(row.stats.profit)}</div>
+                  <div class="breakdown-rate">回収率 ${row.stats.recoveryRate}%</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          return;
+        }
+
+        // 騎手別モード
+        const groups = {};
+        monthRecords.forEach(r => {
+          const jockeyName = String(r.jockey || '').trim() || '騎手未入力';
+          if (!groups[jockeyName]) groups[jockeyName] = [];
+          groups[jockeyName].push(r);
         });
 
         const rows = Object.entries(groups)
           .map(([name, items]) => ({ name, stats: calcStats(items) }))
           .sort((a, b) => b.stats.profit - a.stats.profit);
 
-        const noteHtml = hasMultiBetRecord
-          ? `<div class="breakdown-note">※複数券種を選んだ記録は、選んだ各券種に含めて集計してるにゃ。</div>`
-          : '';
-
-        els.breakdownContainer.innerHTML = noteHtml + rows.map(row => {
+        els.breakdownContainer.innerHTML = rows.map(row => {
           const colorStyle = row.stats.profit > 0
             ? 'color: var(--plus-color);'
             : row.stats.profit < 0
@@ -2071,7 +2099,7 @@
       }
 
       // =========================================
-      // 収支入力・編集モーダル制御（複数券種トグル対応）
+      // 収支入力・編集モーダル制御
       // =========================================
       function renderFormChips() {
         els.categoryChipGrid.innerHTML = CATEGORIES.map(cat => `
@@ -2079,30 +2107,11 @@
             ${escapeHtml(cat)}
           </button>
         `).join('');
-
-        // 標準リスト + 自由追加された券種を重複なく表示
-        const allAvailableBets = [...DEFAULT_BET_TYPES];
-        formBetTypes.forEach(bt => {
-          if (!allAvailableBets.includes(bt)) {
-            allAvailableBets.push(bt);
-          }
-        });
-
-        els.selectedBetCountBadge.textContent = formBetTypes.length > 0
-          ? `${formBetTypes.length}件選択中だにゃ`
-          : '未選択だにゃ';
-
-        els.betTypeChipGrid.innerHTML = allAvailableBets.map(bt => {
-          const isSelected = formBetTypes.includes(bt);
-          return `
-            <button type="button" class="select-chip ${isSelected ? 'active' : ''}" data-form-bet="${escapeHtml(bt)}" aria-pressed="${isSelected}">
-              ${isSelected ? '✓ ' : ''}${escapeHtml(bt)}
-            </button>
-          `;
-        }).join('');
       }
 
       function updateLiveProfitPreview() {
+        const hasBet = els.recBetAmountInput.value !== '';
+        const hasPay = els.recPayoutInput.value !== '';
         const bet = Number(els.recBetAmountInput.value) || 0;
         const pay = Number(els.recPayoutInput.value) || 0;
         const diff = pay - bet;
@@ -2111,6 +2120,8 @@
         els.liveProfitBox.classList.remove('is-plus', 'is-minus');
         if (diff > 0) els.liveProfitBox.classList.add('is-plus');
         if (diff < 0) els.liveProfitBox.classList.add('is-minus');
+
+        els.liveProfitImg.src = getIllustrationByProfit(diff, hasBet || hasPay);
       }
 
       function openRecordModal(editItem = null) {
@@ -2118,29 +2129,25 @@
         els.editRecordId.value = '';
 
         if (editItem) {
-          els.recordModalTitle.textContent = '収支を編集するにゃ';
+          els.recordModalTitle.textContent = '複勝収支を編集するにゃ';
           els.editRecordId.value = editItem.id;
-          formCategory = CATEGORIES.includes(editItem.category) ? editItem.category : 'その他';
+          formCategory = CATEGORIES.includes(editItem.category) ? editItem.category : 'JRA';
           els.recDateInput.value = editItem.date || selectedDate;
           els.recTimeInput.value = editItem.time || getNowTimeStr();
           els.recRaceInput.value = editItem.raceName || '';
-
-          const existingBets = normalizeBetTypes(editItem);
-          formBetTypes = existingBets.length > 0 ? [...existingBets] : [];
-
+          els.recPopularityInput.value = editItem.winPopularity || '';
+          els.recJockeyInput.value = editItem.jockey || '';
           els.recBetAmountInput.value = editItem.betAmount;
           els.recPayoutInput.value = editItem.payoutAmount;
           els.recMemoInput.value = editItem.memo || '';
         } else {
-          els.recordModalTitle.textContent = '収支を記録するにゃ';
+          els.recordModalTitle.textContent = '複勝収支を記録するにゃ';
           els.recDateInput.value = selectedDate;
           els.recTimeInput.value = getNowTimeStr();
+          els.recPopularityInput.value = '';
+          els.recJockeyInput.value = '';
           els.recBetAmountInput.value = '';
           els.recPayoutInput.value = '';
-          els.recCustomBetInput.value = '';
-          if (formBetTypes.length === 0) {
-            formBetTypes = ['複勝'];
-          }
         }
 
         renderFormChips();
@@ -2251,7 +2258,7 @@
         });
       });
 
-      // 月間振り返りタブ切替（日別収支 / 種類別 / 券種別）
+      // 月間振り返りタブ切替（日別収支 / 開催別 / 単勝人気別 / 騎手別）
       document.querySelectorAll('[data-bd-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
           breakdownMode = btn.dataset.bdMode;
@@ -2274,7 +2281,7 @@
         showToast(`${Number(mm)}月${Number(dd)}日の履歴を表示したにゃ！`);
       });
 
-      // ギャンブル種類フィルター
+      // 競馬種類フィルター
       els.categoryFilterBar.addEventListener('click', (e) => {
         const chip = e.target.closest('[data-filter-cat]');
         if (!chip) return;
@@ -2292,43 +2299,7 @@
         const chip = e.target.closest('[data-form-cat]');
         if (!chip) return;
         formCategory = chip.dataset.formCat;
-        if (formCategory === 'パチンコ・スロット') {
-          formBetTypes = ['パチンコ/スロット'];
-        }
         renderFormChips();
-      });
-
-      // フォーム内の券種チップ選択（タップごとにON/OFF切り替え＝複数選択）
-      els.betTypeChipGrid.addEventListener('click', (e) => {
-        const chip = e.target.closest('[data-form-bet]');
-        if (!chip) return;
-        const bt = chip.dataset.formBet;
-        if (formBetTypes.includes(bt)) {
-          formBetTypes = formBetTypes.filter(item => item !== bt);
-        } else {
-          formBetTypes.push(bt);
-        }
-        renderFormChips();
-      });
-
-      // カスタム券種の追加ボタン
-      function addCustomBetType() {
-        const val = els.recCustomBetInput.value.trim();
-        if (!val) return;
-        if (!formBetTypes.includes(val)) {
-          formBetTypes.push(val);
-        }
-        els.recCustomBetInput.value = '';
-        renderFormChips();
-        showToast(`「${val}」を選択に追加したにゃ！`);
-      }
-
-      document.getElementById('addCustomBetBtn').addEventListener('click', addCustomBetType);
-      els.recCustomBetInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          addCustomBetType();
-        }
       });
 
       // 金額クイック加算・クリアボタン
@@ -2361,15 +2332,12 @@
         const date = els.recDateInput.value || selectedDate;
         const time = els.recTimeInput.value || '00:00';
         const raceName = els.recRaceInput.value.trim();
+        const popRaw = els.recPopularityInput.value.trim();
+        const winPopularity = popRaw ? Math.max(1, Math.round(Number(popRaw))) : '';
+        const jockey = els.recJockeyInput.value.trim();
 
-        // 自由入力欄に書きかけの文字があれば自動追加
-        const pendingCustom = els.recCustomBetInput.value.trim();
-        if (pendingCustom && !formBetTypes.includes(pendingCustom)) {
-          formBetTypes.push(pendingCustom);
-        }
-
-        const savedBetTypes = formBetTypes.length > 0 ? [...formBetTypes] : ['未指定'];
-        const betTypeStr = savedBetTypes.join('・');
+        const savedBetTypes = [FIXED_BET_TYPE];
+        const betTypeStr = FIXED_BET_TYPE;
         const betAmount = Math.max(0, Math.round(Number(els.recBetAmountInput.value) || 0));
         const payoutAmount = Math.max(0, Math.round(Number(els.recPayoutInput.value) || 0));
         const memo = els.recMemoInput.value.trim();
@@ -2382,12 +2350,14 @@
             target.date = date;
             target.time = time;
             target.raceName = raceName;
+            target.winPopularity = winPopularity;
+            target.jockey = jockey;
             target.betTypes = savedBetTypes;
             target.betType = betTypeStr;
             target.betAmount = betAmount;
             target.payoutAmount = payoutAmount;
             target.memo = memo;
-            showToast('収支を更新したにゃ！');
+            showToast('複勝収支を更新したにゃ！');
           }
         } else {
           records.push({
@@ -2396,13 +2366,15 @@
             date,
             time,
             raceName,
+            winPopularity,
+            jockey,
             betTypes: savedBetTypes,
             betType: betTypeStr,
             betAmount,
             payoutAmount,
             memo
           });
-          showToast('収支を記録したにゃ！');
+          showToast('複勝収支を記録したにゃ！');
         }
 
         selectedDate = date;
@@ -2456,7 +2428,7 @@
           showToast('書き出すデータがないにゃ…');
           return;
         }
-        const header = ['日付', '時間', '種類', 'レース名', '券種', 'かけた金額', '結果後の金額', '収支', 'メモ'];
+        const header = ['日付', '時間', '開催区分', 'レース名', '券種', '単勝人気', '騎手', '購入金額', '払戻金額', '収支', 'メモ'];
         const sorted = [...records].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
         const lines = [header.join(',')];
 
@@ -2464,13 +2436,14 @@
           const bet = Number(r.betAmount) || 0;
           const pay = Number(r.payoutAmount) || 0;
           const profit = pay - bet;
-          const betLabel = normalizeBetTypes(r).join('・');
           const cols = [
             r.date,
             r.time,
             r.category,
             r.raceName || '',
-            betLabel,
+            FIXED_BET_TYPE,
+            r.winPopularity ? `${r.winPopularity}番人気` : '',
+            r.jockey || '',
             bet,
             pay,
             profit,
@@ -2485,7 +2458,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = `gambling_records_${getTodayStr()}.csv`;
+          a.download = `fukusho_records_${getTodayStr()}.csv`;
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
