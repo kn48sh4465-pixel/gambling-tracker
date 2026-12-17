@@ -487,6 +487,18 @@
       gap: 10px;
     }
 
+    .record-result-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+      object-fit: cover;
+      object-position: center top;
+      border: 1.5px solid #e5b842;
+      background: #ffffff;
+      flex-shrink: 0;
+      display: block;
+    }
+
     .record-info {
       flex: 1;
       min-width: 0;
@@ -1813,6 +1825,12 @@
           const pay = Number(r.payoutAmount) || 0;
           const profit = pay - bet;
           const profitClass = getProfitClass(profit);
+          const resultImgSrc = getIllustrationByProfit(profit, true);
+          const resultImgAlt = profit > 0
+            ? '当たりイラスト'
+            : profit < 0
+              ? 'ハズレイラスト'
+              : 'トントンイラスト';
           const dateShort = r.date ? r.date.slice(5).replace('-', '/') : '';
           const popBadgeHtml = r.winPopularity
             ? `<span class="bet-badge">単勝${escapeHtml(r.winPopularity)}番人気</span>`
@@ -1833,6 +1851,7 @@
                 <span class="record-datetime num">${dateShort} ${escapeHtml(r.time || '')}</span>
               </div>
               <div class="record-main-row">
+                <img src="${resultImgSrc}" alt="${escapeHtml(resultImgAlt)}" class="record-result-img">
                 <div class="record-info">
                   <div class="record-race">${escapeHtml(r.raceName || 'レース・開催場未入力だにゃ')}</div>
                   <div class="record-money-flow num">
