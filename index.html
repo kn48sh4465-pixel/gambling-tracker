@@ -1393,7 +1393,7 @@
         <!-- 自動計算プラスマイナス収支プレビュー（イラスト連動） -->
         <div id="liveProfitBox" class="live-profit-box">
           <div class="live-profit-left">
-            <img id="liveProfitImg" src="kanri.JPG" alt="収支判定イラスト" class="live-profit-chara">
+            <img id="liveProfitImg" src="even.JPG" alt="収支判定イラスト" class="live-profit-chara">
             <span class="live-profit-label">今回の複勝プラスマイナス収支だにゃ</span>
           </div>
           <span id="liveProfitValue" class="live-profit-val num">±0円</span>
@@ -1528,6 +1528,7 @@
 
       const ILLUST = {
         normal: 'kanri.JPG',
+        even: 'even.JPG',
         win: 'win.JPG',
         lose: 'lose.JPG',
         warn: 'warn.JPG'
@@ -1612,7 +1613,8 @@
       // イラスト判定ヘルパー
       // =========================================
       function getIllustrationByProfit(profit, hasData = true) {
-        if (!hasData || profit === 0) return ILLUST.normal;
+        if (!hasData) return ILLUST.normal;
+        if (profit === 0) return ILLUST.even;
         return profit > 0 ? ILLUST.win : ILLUST.lose;
       }
 
@@ -1848,11 +1850,13 @@
         const headerImgSrc = getIllustrationByProfit(activeStats.profit, activeStats.count > 0);
         els.headerAvatarImg.src = headerImgSrc;
         els.illustrationModalImg.src = headerImgSrc;
-        els.illustrationModalTitle.textContent = activeStats.count === 0 || activeStats.profit === 0
+        els.illustrationModalTitle.textContent = activeStats.count === 0
           ? '複勝収支管理だにゃ'
-          : activeStats.profit > 0
-            ? '複勝的中・プラス収支だにゃ！'
-            : 'ドンマイだにゃ…次で取り返すにゃ！';
+          : activeStats.profit === 0
+            ? 'イーブン！プラスマイナス0だにゃ！'
+            : activeStats.profit > 0
+              ? '複勝的中・プラス収支だにゃ！'
+              : 'ドンマイだにゃ…次で取り返すにゃ！';
 
         // 5. フィルターチップ描画
         renderCategoryFilterBar();
@@ -1911,7 +1915,7 @@
             ? '当たりイラスト'
             : profit < 0
               ? 'ハズレイラスト'
-              : 'トントンイラスト';
+              : 'イーブンイラスト';
           const dateShort = r.date ? r.date.slice(5).replace('-', '/') : '';
           const popOddsLabel = r.winPopularity && r.winOdds !== undefined && r.winOdds !== ''
             ? `単勝${escapeHtml(r.winPopularity)}番人気 (${escapeHtml(r.winOdds)}倍)`
