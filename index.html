@@ -488,9 +488,9 @@
     }
 
     .record-result-img {
-      width: 48px;
-      height: 48px;
-      border-radius: 11px;
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
       object-fit: cover;
       object-position: center top;
       border: 1.5px solid #e5b842;
@@ -1323,7 +1323,7 @@
           <input type="text" id="recRaceInput" class="text-input" placeholder="例：京都11R / 中山11R 有馬記念 / 園田5R / 金沢8R" maxlength="50">
         </div>
 
-        <!-- 単勝人気 & 騎手（手入力） -->
+        <!-- 単勝人気 & 単勝オッズ（手入力） -->
         <div class="two-col-inputs">
           <div class="form-group">
             <label class="form-label" for="recPopularityInput">単勝人気（手入力だにゃ）</label>
@@ -1334,8 +1334,27 @@
           </div>
 
           <div class="form-group">
+            <label class="form-label" for="recWinOddsInput">単勝オッズ（手入力だにゃ）</label>
+            <div class="money-input-wrap">
+              <input type="number" id="recWinOddsInput" class="text-input num" min="1.0" step="0.1" placeholder="例：4.5">
+              <span class="yen-suffix">倍</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 騎手 & グリグリ指数（手入力） -->
+        <div class="two-col-inputs">
+          <div class="form-group">
             <label class="form-label" for="recJockeyInput">騎手（手入力だにゃ）</label>
             <input type="text" id="recJockeyInput" class="text-input" placeholder="例：ルメール / 武豊 / 吉村智洋" maxlength="20">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="recGuruguriIndexInput">グリグリ指数（最大100点）</label>
+            <div class="money-input-wrap">
+              <input type="number" id="recGuruguriIndexInput" class="text-input num" min="0" max="100" step="0.1" placeholder="例：82.5">
+              <span class="yen-suffix">点</span>
+            </div>
           </div>
         </div>
 
@@ -1491,7 +1510,7 @@
   <script>
     /**
      * 競馬複勝専用収支表 Webアプリ
-     * 複勝特化（単勝人気・騎手手入力対応） / 1日・1ヶ月・年間・累計の自動計算 / 過去月アーカイブ / localStorage保存
+     * 複勝特化（単勝人気・単勝オッズ・騎手・グリグリ指数手入力対応） / 1日・1ヶ月・年間・累計の自動計算 / 過去月アーカイブ / localStorage保存
      */
     (function () {
       'use strict';
@@ -1563,7 +1582,9 @@
         recTimeInput: document.getElementById('recTimeInput'),
         recRaceInput: document.getElementById('recRaceInput'),
         recPopularityInput: document.getElementById('recPopularityInput'),
+        recWinOddsInput: document.getElementById('recWinOddsInput'),
         recJockeyInput: document.getElementById('recJockeyInput'),
+        recGuruguriIndexInput: document.getElementById('recGuruguriIndexInput'),
         recBetAmountInput: document.getElementById('recBetAmountInput'),
         recPayoutInput: document.getElementById('recPayoutInput'),
         liveProfitBox: document.getElementById('liveProfitBox'),
@@ -1892,11 +1913,21 @@
               ? 'ハズレイラスト'
               : 'トントンイラスト';
           const dateShort = r.date ? r.date.slice(5).replace('-', '/') : '';
-          const popBadgeHtml = r.winPopularity
-            ? `<span class="bet-badge">単勝${escapeHtml(r.winPopularity)}番人気</span>`
+          const popOddsLabel = r.winPopularity && r.winOdds !== undefined && r.winOdds !== ''
+            ? `単勝${escapeHtml(r.winPopularity)}番人気 (${escapeHtml(r.winOdds)}倍)`
+            : r.winPopularity
+              ? `単勝${escapeHtml(r.winPopularity)}番人気`
+              : r.winOdds !== undefined && r.winOdds !== ''
+                ? `単勝${escapeHtml(r.winOdds)}倍`
+                : '';
+          const popBadgeHtml = popOddsLabel
+            ? `<span class="bet-badge">${popOddsLabel}</span>`
             : '';
           const jockeyBadgeHtml = r.jockey
             ? `<span class="bet-badge">騎手:${escapeHtml(r.jockey)}</span>`
+            : '';
+          const guruguriBadgeHtml = r.guruguriIndex !== undefined && r.guruguriIndex !== ''
+            ? `<span class="bet-badge">グリグリ指数:${escapeHtml(r.guruguriIndex)}点</span>`
             : '';
 
           return `
@@ -1907,6 +1938,7 @@
                   <span class="bet-badge">${FIXED_BET_TYPE}</span>
                   ${popBadgeHtml}
                   ${jockeyBadgeHtml}
+                  ${guruguriBadgeHtml}
                 </div>
                 <span class="record-datetime num">${dateShort} ${escapeHtml(r.time || '')}</span>
               </div>
@@ -1917,7 +1949,6 @@
                   <div class="record-money-flow num">
                     購入 ${formatYen(bet)} → 払戻 ${formatYen(pay)}
                   </div>
-                  ${r.memo ? `<div class="record-memo">${escapeHtml(r.memo)}</div>` : ''}
                 </div>
                 <div class="record-right">
                   <div class="record-profit num ${profitClass}">${formatSignedYen(profit)}</div>
@@ -2220,7 +2251,9 @@
           els.recTimeInput.value = editItem.time || getNowTimeStr();
           els.recRaceInput.value = editItem.raceName || '';
           els.recPopularityInput.value = editItem.winPopularity || '';
+          els.recWinOddsInput.value = editItem.winOdds !== undefined ? editItem.winOdds : '';
           els.recJockeyInput.value = editItem.jockey || '';
+          els.recGuruguriIndexInput.value = editItem.guruguriIndex !== undefined ? editItem.guruguriIndex : '';
           els.recBetAmountInput.value = editItem.betAmount;
           els.recPayoutInput.value = editItem.payoutAmount;
           els.recMemoInput.value = editItem.memo || '';
@@ -2229,7 +2262,9 @@
           els.recDateInput.value = selectedDate;
           els.recTimeInput.value = getNowTimeStr();
           els.recPopularityInput.value = '';
+          els.recWinOddsInput.value = '';
           els.recJockeyInput.value = '';
+          els.recGuruguriIndexInput.value = '';
           els.recBetAmountInput.value = '';
           els.recPayoutInput.value = '';
         }
@@ -2439,7 +2474,13 @@
         const raceName = els.recRaceInput.value.trim();
         const popRaw = els.recPopularityInput.value.trim();
         const winPopularity = popRaw ? Math.max(1, Math.round(Number(popRaw))) : '';
+        const winOddsRaw = els.recWinOddsInput.value.trim();
+        const winOdds = winOddsRaw !== '' ? Math.max(0, Math.round(Number(winOddsRaw) * 10) / 10) : '';
         const jockey = els.recJockeyInput.value.trim();
+        const guruguriRaw = els.recGuruguriIndexInput.value.trim();
+        const guruguriIndex = guruguriRaw !== ''
+          ? Math.min(100, Math.max(0, Math.round(Number(guruguriRaw) * 10) / 10))
+          : '';
 
         const savedBetTypes = [FIXED_BET_TYPE];
         const betTypeStr = FIXED_BET_TYPE;
@@ -2455,7 +2496,9 @@
             target.time = time;
             target.raceName = raceName;
             target.winPopularity = winPopularity;
+            target.winOdds = winOdds;
             target.jockey = jockey;
+            target.guruguriIndex = guruguriIndex;
             target.betTypes = savedBetTypes;
             target.betType = betTypeStr;
             target.betAmount = betAmount;
@@ -2471,7 +2514,9 @@
             time,
             raceName,
             winPopularity,
+            winOdds,
             jockey,
+            guruguriIndex,
             betTypes: savedBetTypes,
             betType: betTypeStr,
             betAmount,
@@ -2532,7 +2577,7 @@
           showToast('書き出すデータがないにゃ…');
           return;
         }
-        const header = ['日付', '時間', '開催区分', 'レース名', '券種', '単勝人気', '騎手', '購入金額', '払戻金額', '収支', 'メモ'];
+        const header = ['日付', '時間', '開催区分', 'レース名', '券種', '単勝人気', '単勝オッズ', '騎手', 'グリグリ指数', '購入金額', '払戻金額', '収支', 'メモ'];
         const sorted = [...records].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
         const lines = [header.join(',')];
 
@@ -2547,7 +2592,9 @@
             r.raceName || '',
             FIXED_BET_TYPE,
             r.winPopularity ? `${r.winPopularity}番人気` : '',
+            r.winOdds !== undefined && r.winOdds !== '' ? r.winOdds : '',
             r.jockey || '',
+            r.guruguriIndex !== undefined && r.guruguriIndex !== '' ? r.guruguriIndex : '',
             bet,
             pay,
             profit,
